@@ -1,1493 +1,1404 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>AETHER // Atmospheric Weather</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AETHER 天気</title>
+<meta name="description" content="家族のための天気アプリ。1時間ごとの予報・週間予報・警報・注意報。">
+<meta id="meta-theme" name="theme-color" content="#0a2240">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AETHER">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-top: #0a2240;
+  --bg-mid: #1b4d89;
+  --bg-bot: #4a8cc7;
+  --orb-core: #ffffff;
+  --orb-glow: rgba(186, 230, 253, 0.5);
+  --text: #f8fafc;
+  --text-2: rgba(255, 255, 255, 0.82);
+  --text-3: rgba(255, 255, 255, 0.68);
+  --line: rgba(255, 255, 255, 0.16);
+  --card: rgba(6, 12, 26, 0.34);
+  --rain: #7dd3fc;
+  --serif: "Cormorant Garamond", "Times New Roman", serif;
+  --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #05070c;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  font-feature-settings: "palt";
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button { font: inherit; color: inherit; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+[hidden] { display: none !important; }
+a { color: #bae6fd; }
 
-    <!-- PWA / スマホのホーム画面追加＆フルスクリーン起動設定 -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="AETHER">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta id="meta-theme-color" name="theme-color" content="#090d16">
-    <!-- 専用アプリアイコン（URLエンコードSVG） -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23090d16'/%3E%3Cstop offset='100%25' stop-color='%231b4d89'/%3E%3C/linearGradient%3E%3CradialGradient id='orb' cx='35%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='55%25' stop-color='%23fef08a'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b' stop-opacity='0.2'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='116' fill='url(%23bg)'/%3E%3Ccircle cx='256' cy='256' r='165' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='4'/%3E%3Ccircle cx='256' cy='91' r='9' fill='%23ffffff'/%3E%3Ccircle cx='256' cy='256' r='110' fill='url(%23orb)'/%3E%3C/svg%3E">
-    <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23090d16'/%3E%3Cstop offset='100%25' stop-color='%231b4d89'/%3E%3C/linearGradient%3E%3CradialGradient id='orb' cx='35%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='55%25' stop-color='%23fef08a'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b' stop-opacity='0.2'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23bg)'/%3E%3Ccircle cx='256' cy='256' r='165' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='4'/%3E%3Ccircle cx='256' cy='91' r='9' fill='%23ffffff'/%3E%3Ccircle cx='256' cy='256' r='110' fill='url(%23orb)'/%3E%3C/svg%3E">
+/* 背景：空のグラデーション・粒子・フィルムの粒（元のデザインを残す） */
+#sky {
+  position: fixed; inset: 0; z-index: 0;
+  background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+  transition: background 1.2s cubic-bezier(.22, 1, .36, 1);
+}
+#atmo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.grain {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cormorant Garamond, Syne, JetBrains Mono, Noto Sans JP -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&family=Syne:wght@500;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+.app {
+  position: relative; z-index: 3;
+  max-width: 720px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px);
+  display: flex; flex-direction: column; gap: 14px;
+}
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Cormorant Garamond"', 'serif'],
-                        display: ['Syne', '"Noto Sans JP"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                        sans: ['"Noto Sans JP"', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+/* ヘッダー */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand-mark {
+  width: 22px; height: 22px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 32%, #fff 0%, #fef08a 55%, rgba(245, 158, 11, .25) 100%);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .08), 0 0 0 5px rgba(255, 255, 255, .18);
+}
+.brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: .2em; font-weight: 500; }
+.top-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.status { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status.warn { color: #fde68a; }
+.icon-btn {
+  width: 44px; height: 44px; flex: none; border-radius: 50%;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .06);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, .14); }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-    <style>
-        /* 基本設定とカラー変数 */
-        :root {
-            --bg-top: #090d16;
-            --bg-mid: #162238;
-            --bg-bot: #273c59;
-            --orb-core: #fef08a;
-            --orb-glow: rgba(251, 191, 36, 0.35);
-            --accent: #7dd3fc;
-            --hairline: rgba(255, 255, 255, 0.13);
-            --surface: rgba(255, 255, 255, 0.035);
-        }
+/* 場所のボタン */
+.cities { display: flex; align-items: center; gap: 8px; }
+.city-list { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding: 2px; }
+.city-list::-webkit-scrollbar { display: none; }
+.pill {
+  flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .05);
+  color: var(--text-2); font-size: 14px; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.pill:hover { background: rgba(255, 255, 255, .12); color: var(--text); }
+.pill[aria-pressed="true"] { background: rgba(255, 255, 255, .9); color: #0b1424; border-color: transparent; font-weight: 600; }
+.pill svg { width: 16px; height: 16px; }
+.pill-add { padding: 0; width: 44px; min-height: 40px; justify-content: center; font-size: 20px; }
 
-        * {
-            box-sizing: border-box;
-        }
+/* 警報・注意報 */
+.alerts { display: flex; flex-direction: column; gap: 6px; }
+.alert-box { border-radius: 16px; padding: 10px 14px; border: 1px solid var(--line); background: var(--card); }
+.alert-box.has { border-color: rgba(252, 165, 165, .55); background: rgba(60, 10, 20, .45); }
+.alert-title { font-size: 13px; color: var(--text-2); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.alert-title a { font-size: 13px; }
+.alert-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { font-size: 13px; font-weight: 600; border-radius: 8px; padding: 3px 9px; }
+.chip.sp { background: #1e1b4b; color: #fff; outline: 2px solid #c084fc; }
+.chip.danger { background: #a21caf; color: #fff; }
+.chip.warn { background: #dc2626; color: #fff; }
+.chip.adv { background: #facc15; color: #1c1917; }
+.alert-none { font-size: 13px; color: var(--text-3); }
 
-        body {
-            margin: 0;
-            background-color: #05070c;
-            color: #f8fafc;
-            overflow-x: hidden;
-            font-feature-settings: "palt";
-            -webkit-font-smoothing: antialiased;
-            /* ノッチ・ホームバー領域へのセーフエリア対応 */
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-        }
+/* メイン（いまの天気） */
+.hero { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-shadow: 0 1px 12px rgba(0, 0, 0, .3); }
+.hero-when { font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.when-badge { border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; padding: 1px 10px; }
+.when-badge.future { background: rgba(255, 255, 255, .9); color: #0b1424; text-shadow: none; font-weight: 600; }
+.hero-place { font-size: clamp(20px, 5.4vw, 28px); font-weight: 500; letter-spacing: .02em; margin-top: 2px; line-height: 1.3; }
+.hero-cond { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: clamp(18px, 4.8vw, 22px); font-weight: 600; }
+.hero-cond .wx { width: 36px; height: 36px; }
+.hero-temp { display: flex; align-items: flex-start; line-height: .85; margin-top: 8px; }
+#hero-temp { font-variant-numeric: lining-nums; font-family: var(--serif); font-weight: 300; font-size: clamp(84px, 24vw, 140px); letter-spacing: -.04em; }
+.hero-temp .deg { font-family: var(--serif); font-size: clamp(32px, 8vw, 52px); color: var(--text-2); margin-top: 6px; }
+.back-now {
+  margin-top: 10px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, .9); color: #0b1424; border: 0; font-weight: 600; font-size: 14px; text-shadow: none;
+}
+.hero-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.hero-stats > div { padding: 0 8px; border-left: 1px solid var(--line); min-width: 0; }
+.hero-stats > div:first-child { border-left: 0; padding-left: 0; }
+.hero-stats dt { font-size: 12px; color: var(--text-3); }
+.hero-stats dd { font-size: 17px; font-weight: 500; white-space: nowrap; }
+.hero-stats dd.rainy { color: var(--rain); }
 
-        /* 動的背景グラデーションレイヤー */
-        #sky-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
-            transition: background 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+/* 太陽の玉（元のデザイン） */
+.orb-wrap { width: clamp(112px, 32vw, 200px); height: clamp(112px, 32vw, 200px); position: relative; margin-right: 6px; align-self: center; }
+.orb-core {
+  position: absolute; inset: 14%; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff 0%, var(--orb-core) 45%, rgba(255, 255, 255, .05) 100%);
+  box-shadow: 0 0 80px var(--orb-glow), inset -18px -18px 36px rgba(0, 0, 0, .35);
+  transition: all 1s cubic-bezier(.22, 1, .36, 1);
+}
+.orb-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18); animation: rot 38s linear infinite; }
+.orb-ring::after { content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff; }
+.orb-ring-outer { position: absolute; inset: -12%; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, .12); animation: rot 60s linear infinite reverse; }
+.orb-veil {
+  position: absolute; bottom: 4%; left: -8%; right: -8%; height: 44%; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .06) 100%);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .2);
+  opacity: 0; transform: translateY(16px); transition: all .9s cubic-bezier(.22, 1, .36, 1);
+}
+.orb-veil.on { opacity: 1; transform: none; }
+.orb-veil.thick { height: 62%; background: linear-gradient(180deg, rgba(220, 228, 240, .34) 0%, rgba(255, 255, 255, .08) 100%); }
+@keyframes rot { to { transform: rotate(360deg); } }
 
-        /* フィルムグレイン（微細なノイズ質感でラグジュアリーさを演出） */
-        .film-grain {
-            position: fixed;
-            inset: 0;
-            z-index: 2;
-            pointer-events: none;
-            opacity: 0.045;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        }
+/* カード */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; }
+.card h2, .sec-h { font-size: 15px; font-weight: 600; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hint { font-size: 12px; color: var(--text-3); }
 
-        /* パーティクル＆大気シミュレーション用キャンバス */
-        #atmosphere-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-        }
+/* きょうのポイント */
+.points { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.points li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.55; }
+.points .p-ico { flex: none; width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; margin-top: 1px; }
+.p-ico.cloth { background: rgba(255, 255, 255, .16); }
+.p-ico.rain { background: rgba(125, 211, 252, .28); color: #e0f2fe; }
+.p-ico.snow { background: rgba(255, 255, 255, .28); }
+.p-ico.alert { background: rgba(248, 113, 113, .35); }
+.p-ico.sun { background: rgba(253, 224, 71, .3); }
+.p-ico.info { background: rgba(255, 255, 255, .12); }
 
-        /* エディトリアル・サーフェス（極薄すりガラス＋ヘアライン） */
-        .atelier-card {
-            background: var(--surface);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid var(--hairline);
-            transition: border-color 0.4s ease, background-color 0.4s ease;
-        }
+/* 1時間ごと */
+.hourly { margin: 10px -16px 0; padding: 0 12px 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; }
+.h-track { position: relative; display: flex; width: max-content; }
+.h-col {
+  flex: 0 0 56px; width: 56px; padding: 4px 0; border: 0; background: none; border-radius: 14px; cursor: pointer;
+  display: grid; grid-template-rows: 18px 20px 32px 76px 18px 20px; justify-items: center; align-items: center;
+}
+.h-col:hover { background: rgba(255, 255, 255, .07); }
+.h-col.sel { background: rgba(255, 255, 255, .18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
+.h-col.day0 { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .28); }
+.h-col.sel.day0 { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
+.h-day { font-size: 12px; color: #fde68a; white-space: nowrap; justify-self: start; padding-left: 6px; }
+.h-time { font-size: 13px; color: var(--text-2); }
+.h-col.now .h-time { color: var(--text); font-weight: 700; }
+.h-col .wx { width: 30px; height: 30px; }
+.h-pop { font-size: 12px; color: var(--text-3); }
+.h-pop.rainy { color: var(--rain); font-weight: 600; }
+.h-mm { width: 100%; height: 20px; display: flex; align-items: flex-end; justify-content: center; }
+.h-mm i { display: block; width: 18px; border-radius: 3px 3px 0 0; background: var(--rain); }
+.h-mm span { font-size: 11px; color: #bae6fd; }
+.h-curve { position: absolute; left: 0; top: 74px; height: 76px; pointer-events: none; overflow: visible; }
+.h-curve text { font-family: var(--sans); font-size: 14px; font-weight: 600; fill: #fff; text-anchor: middle; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-3); margin-top: 4px; flex-wrap: wrap; }
+.legend b { color: var(--rain); font-weight: 600; }
 
-        .atelier-card:hover {
-            border-color: rgba(255, 255, 255, 0.28);
-            background: rgba(255, 255, 255, 0.055);
-        }
+/* 週間予報 */
+.daily { margin-top: 6px; }
+.d-row {
+  width: 100%; border: 0; background: none; cursor: pointer; text-align: left;
+  display: grid; grid-template-columns: 62px 32px 46px 1fr 14px; align-items: center; gap: 8px;
+  min-height: 52px; padding: 4px 2px; border-top: 1px solid rgba(255, 255, 255, .08); border-radius: 10px;
+}
+.daily li:first-child .d-row { border-top: 0; }
+.d-row:hover { background: rgba(255, 255, 255, .06); }
+.d-name { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.d-name small { display: block; font-size: 12px; font-weight: 400; color: var(--text-3); }
+.d-name.sun { color: #fca5a5; } .d-name.sat { color: #93c5fd; }
+.d-row .wx { width: 32px; height: 32px; }
+.d-pop { font-size: 13px; color: var(--text-3); text-align: right; line-height: 1.2; }
+.d-pop.rainy { color: var(--rain); font-weight: 600; }
+.d-pop small { display: block; font-size: 11px; font-weight: 400; color: #bae6fd; }
+.d-range { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; gap: 6px; font-size: 15px; }
+.d-lo { color: #bae6fd; text-align: right; } .d-hi { color: #fecaca; }
+.d-bar { position: relative; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .12); }
+.d-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #7dd3fc, #fde68a, #fb923c); }
+.d-bar b { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); }
+.d-go { font-size: 12px; color: var(--text-3); text-align: right; }
 
-        /* 明るい空テーマでも文字の可読性を保つ微細なシャドウ */
-        .legible-shadow {
-            text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
-        }
+/* 詳しい様子 */
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 4px; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.m-card { min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.m-card h3 { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.m-val { display: flex; align-items: baseline; gap: 4px; }
+.m-val strong { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1; }
+.m-val span { font-size: 13px; color: var(--text-2); }
+.m-sub { font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.m-tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; border: 1px solid rgba(255, 255, 255, .3); margin-left: 4px; vertical-align: 3px; font-family: var(--sans); }
+.wind-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.compass { width: 54px; height: 54px; flex: none; position: relative; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); }
+.compass .n { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--text-2); background: rgba(6, 12, 26, .7); padding: 0 3px; border-radius: 4px; line-height: 16px; }
+.compass svg { width: 100%; height: 100%; transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+.segs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.segs i { height: 7px; border-radius: 3px; background: rgba(255, 255, 255, .14); transition: background .5s; }
+.segs i.on { background: rgba(255, 255, 255, .85); }
+.uv-bar { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #4ade80 0%, #facc15 25%, #fb923c 50%, #ef4444 72%, #a855f7 100%); }
+.uv-bar b { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .45); transition: left .7s; }
+.sun-card { grid-column: 1 / -1; }
+.sun-body { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
+.sun-body svg { width: 100%; max-width: 320px; height: auto; }
+.sun-times { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-2); }
+.sun-times strong { font-family: var(--serif); font-size: 26px; font-weight: 400; color: var(--text); margin-left: 6px; }
 
-        /* 彫刻的な天体オーブ（太陽・月・雨雲の抽象アート） */
-        .celestial-sculpture {
-            position: relative;
-            width: clamp(104px, 27vw, 240px);
-            height: clamp(104px, 27vw, 240px);
-            border-radius: 50%;
-            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+/* 取れないとき */
+.empty { text-align: center; padding: 40px 16px; }
+.empty p { color: var(--text-2); margin-top: 8px; }
+.empty button { margin-top: 16px; }
+.btn {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .1); cursor: pointer; font-size: 14px;
+}
+.btn:hover { background: rgba(255, 255, 255, .18); }
+.btn.primary { background: #f8fafc; color: #0b1424; border-color: transparent; font-weight: 600; }
+.btn.danger { color: #fecaca; border-color: rgba(252, 165, 165, .4); }
+.skeleton { opacity: .55; }
 
-        .celestial-core {
-            position: absolute;
-            inset: 14%;
-            border-radius: 50%;
-            background: radial-gradient(circle at 32% 30%, #ffffff 0%, var(--orb-core) 45%, rgba(255,255,255,0.05) 100%);
-            box-shadow: 0 0 80px var(--orb-glow), inset -18px -18px 36px rgba(0,0,0,0.35);
-            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+footer { font-size: 12px; color: var(--text-3); text-align: center; line-height: 1.8; padding-top: 6px; }
 
-        .celestial-ring {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            animation: slowSpin 38s linear infinite;
-        }
+/* トースト */
+#toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); z-index: 60;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 14px;
+  background: rgba(2, 6, 23, .92); border: 1px solid rgba(255, 255, 255, .2); font-size: 14px;
+  transition: opacity .3s, transform .3s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-        .celestial-ring::after {
-            content: '';
-            position: absolute;
-            top: -3px;
-            left: 50%;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #ffffff;
-            box-shadow: 0 0 12px #ffffff;
-        }
+/* 場所の追加・削除 */
+dialog {
+  width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); padding: 0; border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, .2); background: #0d1628; color: var(--text);
+}
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.dlg { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; }
+.dlg-head h2 { font-size: 18px; }
+.dlg h3 { font-size: 13px; color: var(--text-2); font-weight: 600; margin-bottom: 6px; }
+.edit-list li, .result-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+.edit-list li:first-child, .result-list li:first-child { border-top: 0; }
+.edit-list small, .result-list small { display: block; font-size: 12px; color: var(--text-3); }
+.search { display: flex; gap: 8px; }
+.search input {
+  flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .06); color: var(--text); padding: 0 12px; font-size: 16px; font-family: var(--sans);
+}
+.search-msg { font-size: 13px; color: var(--text-3); }
 
-        .celestial-ring-outer {
-            position: absolute;
-            inset: -14%;
-            border-radius: 50%;
-            border: 1px dashed rgba(255, 255, 255, 0.12);
-            animation: slowSpinReverse 60s linear infinite;
-        }
+:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
 
-        /* 雲や雨の時のガラス・ベール（オーブ前面のすりガラス層） */
-        .celestial-veil {
-            position: absolute;
-            bottom: 4%;
-            left: -8%;
-            right: -8%;
-            height: 44%;
-            border-radius: 9999px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 100%);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255,255,255,0.18);
-            opacity: 0;
-            transform: translateY(16px);
-            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .celestial-veil.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        @keyframes slowSpin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes slowSpinReverse {
-            from { transform: rotate(360deg); }
-            to { transform: rotate(0deg); }
-        }
-
-        /* 動きに敏感なユーザーへのアクセシビリティ配慮 */
-        @media (prefers-reduced-motion: reduce) {
-            .celestial-ring, .celestial-ring-outer {
-                animation: none !important;
-            }
-        }
-
-        /* カスタムレンジスライダー（モバイル向けにタップ領域32pxを確保しつつ見た目は極細2px） */
-        input[type="range"].time-scrubber {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 32px;
-            background: transparent;
-            outline: none;
-            cursor: pointer;
-            margin: -10px 0;
-        }
-
-        input[type="range"].time-scrubber::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 2px;
-            background: rgba(255, 255, 255, 0.22);
-            border-radius: 9999px;
-        }
-
-        input[type="range"].time-scrubber::-moz-range-track {
-            width: 100%;
-            height: 2px;
-            background: rgba(255, 255, 255, 0.22);
-            border-radius: 9999px;
-        }
-
-        input[type="range"].time-scrubber::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            margin-top: -9px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid rgba(15, 23, 42, 0.9);
-            box-shadow: 0 0 18px rgba(255, 255, 255, 0.85);
-            cursor: grab;
-            transition: transform 0.2s ease;
-        }
-
-        input[type="range"].time-scrubber::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-
-        input[type="range"].time-scrubber::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid rgba(15, 23, 42, 0.9);
-            box-shadow: 0 0 18px rgba(255, 255, 255, 0.85);
-            cursor: grab;
-        }
-
-        /* SVGパスのアニメーション用 */
-        .temp-curve-path {
-            transition: d 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        /* スクロールバー非表示（横スクロール領域） */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* トースト通知アニメーション */
-        #toast-box {
-            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-    </style>
+@media (max-width: 380px) {
+  .app { padding-left: calc(env(safe-area-inset-left) + 12px); padding-right: calc(env(safe-area-inset-right) + 12px); }
+  .brand-name { display: none; }
+  .hero-stats dd { font-size: 15px; }
+  .d-row { grid-template-columns: 54px 30px 42px 1fr; gap: 6px; }
+  .d-go { display: none; }
+  .metrics { gap: 10px; }
+  .card { padding: 12px; }
+  .hourly { margin-left: -12px; margin-right: -12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-ring, .orb-ring-outer { animation: none; }
+  #sky, .orb-core, .orb-veil, .compass svg, .uv-bar b { transition: none; }
+  .icon-btn.spin svg { animation-duration: 3s; }
+}
+</style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-white/25 selection:text-white">
+<body>
+<div id="sky"></div>
+<canvas id="atmo" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
 
-    <!-- 動的グラデーション背景 -->
-    <div id="sky-backdrop"></div>
-    <!-- 大気パーティクル・キャンバス -->
-    <canvas id="atmosphere-canvas"></canvas>
-    <!-- フィルムグレイン質感 -->
-    <div class="film-grain"></div>
-
-    <!-- メインアプリケーションコンテナ -->
-    <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 lg:px-10 py-3.5 sm:py-7 flex-grow flex flex-col gap-3.5 sm:gap-6">
-
-        <!-- トップナビゲーション（エディトリアル・マストヘッド） -->
-        <header class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pb-3 border-b border-white/15">
-            <div class="flex items-center justify-between md:justify-start gap-4">
-                <div class="flex items-center gap-2.5">
-                <div class="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-widest text-white/65 uppercase">
-                    <span id="today-date-label">----.--.--</span>
-                    <span class="hidden sm:inline text-white/25">/</span>
-                    <span id="coord-label" class="hidden sm:inline">34.7186° N, 136.5057° E</span>
-                    <!-- PWA全画面時でも最新データへ再取得できるリフレッシュボタン -->
-                    <button id="refresh-btn" onclick="refreshWeather()" aria-label="最新の天気を取得" title="最新の天気を取得" class="ml-1 p-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 text-white/80 hover:text-white transition cursor-pointer">
-                        <i id="refresh-icon" data-lucide="refresh-cw" class="w-3 h-3"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 都市選択ピル（現在地GPS＋主要都市） -->
-            <nav aria-label="都市選択" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                <button onclick="useCurrentLocation()" data-city="gps" class="city-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-sans text-xs tracking-wider transition-all border border-transparent text-white/70 hover:text-white hover:bg-white/10 whitespace-nowrap cursor-pointer">
-                    <i data-lucide="locate-fixed" class="w-3 h-3"></i>
-                    <span>現在地</span>
-                </button>
-                <button onclick="selectCity('tsu')" data-city="tsu" class="city-btn px-3 py-1.5 rounded-full font-sans text-xs tracking-wider transition-all border border-transparent whitespace-nowrap cursor-pointer">津</button>
-                <button onclick="selectCity('tokyo')" data-city="tokyo" class="city-btn px-3 py-1.5 rounded-full font-sans text-xs tracking-wider transition-all border border-transparent whitespace-nowrap cursor-pointer">東京</button>
-                <button onclick="selectCity('kyoto')" data-city="kyoto" class="city-btn px-3 py-1.5 rounded-full font-sans text-xs tracking-wider transition-all border border-transparent whitespace-nowrap cursor-pointer">京都</button>
-                <button onclick="selectCity('sapporo')" data-city="sapporo" class="city-btn px-3 py-1.5 rounded-full font-sans text-xs tracking-wider transition-all border border-transparent whitespace-nowrap cursor-pointer">札幌</button>
-                <button onclick="selectCity('okinawa')" data-city="okinawa" class="city-btn px-3 py-1.5 rounded-full font-sans text-xs tracking-wider transition-all border border-transparent whitespace-nowrap cursor-pointer">那覇</button>
-            </nav>
-        </header>
-
-        <!-- 上段配置：エディトリアル・ライフスタイルノート（ひと目で今日のポイントを確認） -->
-        <section class="atelier-card rounded-2xl px-4 py-3 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-5">
-            <div class="flex items-start gap-2.5 sm:gap-3.5">
-                <div class="font-serif italic text-xl sm:text-2xl text-white/35 leading-none select-none mt-0.5">“</div>
-                <div class="min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.22em] text-white/45 uppercase">Today's Note</span>
-                        <span id="metric-aqi-mobile" class="sm:hidden font-mono text-[9px] tracking-wider text-emerald-300">AQI 22 // PURE</span>
-                    </div>
-                    <p id="editorial-note" class="font-sans text-xs sm:text-sm text-white/90 font-light leading-relaxed mt-0.5">
-                        日中は穏やかな光が差し込み、軽やかなウールジャケットで快適に過ごせます。日が傾くと伊勢湾からの風が冷たくなるため、ストールを携えると安心です。
-                    </p>
-                </div>
-            </div>
-            <div class="hidden sm:flex items-center shrink-0 border-l border-white/10 pl-5 font-mono text-xs">
-                <div>
-                    <span class="text-[9px] text-white/40 block uppercase">Air Quality</span>
-                    <span id="metric-aqi" class="text-emerald-300">22 // PURE</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- ヒーローセクション：モバイルでも1画面に収まるコンパクトな2カラム構成 -->
-        <section class="grid grid-cols-12 gap-3 sm:gap-6 items-center py-1 sm:py-2 legible-shadow">
-
-            <!-- 左側：ロケーション＆大型セリフ気温表示 -->
-            <div class="col-span-7 sm:col-span-7 flex flex-col justify-between gap-2.5 sm:gap-4">
-                <div>
-                    <div class="flex items-center gap-2 font-mono text-[10px] sm:text-xs tracking-[0.16em] text-white/60 uppercase mb-1.5">
-                        <span id="time-phase-badge" class="px-2 py-0.5 rounded-full border border-white/20 text-white/90">MIDDAY</span>
-                        <span id="active-clock">12:00 JST</span>
-                    </div>
-                    <h2 id="city-title" class="font-sans font-light text-xl sm:text-4xl tracking-tight text-white">三重県 津市</h2>
-                    <p id="weather-poetic" class="font-serif italic text-sm sm:text-xl text-white/75 mt-0.5 tracking-wide truncate">Crisp autumn sunlight over Ise Bay</p>
-                    <p id="weather-ja" class="font-sans text-[11px] sm:text-sm text-white/60 mt-0.5">澄み渡る秋晴れ・心地よい北西の風</p>
-                </div>
-
-                <!-- 温度ディスプレイ -->
-                <div class="flex items-end gap-4 sm:gap-8 pt-1">
-                    <div class="flex items-start leading-none">
-                        <span id="main-temp" class="font-serif font-light text-[4.5rem] sm:text-[8.5rem] tracking-tighter leading-[0.82] text-white">17</span>
-                        <span class="font-serif text-2xl sm:text-5xl font-light text-white/60 mt-1 ml-0.5">°</span>
-                    </div>
-
-                    <div class="hidden sm:flex flex-col gap-2 pb-1 border-l border-white/15 pl-5 font-mono text-xs">
-                        <div class="flex items-center justify-between gap-6">
-                            <span class="text-white/45 uppercase tracking-wider">High / Low</span>
-                            <span class="text-white/90"><span class="hi-temp-val">18°</span> / <span class="lo-temp-val">9°</span></span>
-                        </div>
-                        <div class="flex items-center justify-between gap-6">
-                            <span class="text-white/45 uppercase tracking-wider">Feels Like</span>
-                            <span class="feels-temp-val text-white/90">16°C</span>
-                        </div>
-                        <div class="flex items-center justify-between gap-6">
-                            <span class="text-white/45 uppercase tracking-wider">Precip</span>
-                            <span class="precip-val text-sky-300">10%</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 右側：インタラクティブ天体スカルプチャー -->
-            <div class="col-span-5 sm:col-span-5 flex flex-col items-center justify-center relative py-1">
-                <div id="celestial-wrap" class="celestial-sculpture flex items-center justify-center">
-                    <div class="celestial-ring-outer"></div>
-                    <div class="celestial-ring"></div>
-                    <div id="celestial-core" class="celestial-core"></div>
-                    <!-- 曇り・雨の時に現れるすりガラスベール -->
-                    <div id="celestial-veil" class="celestial-veil"></div>
-                </div>
-                <div class="mt-3 sm:mt-5 font-mono text-[9px] sm:text-[11px] tracking-[0.18em] text-white/50 uppercase text-center">
-                    <span id="sky-state-code">CLEAR</span>
-                </div>
-            </div>
-
-            <!-- モバイル専用：コンパクト統計ストリップ（High/Low・体感・降水確率） -->
-            <div class="col-span-12 sm:hidden grid grid-cols-3 gap-2 pt-2 border-t border-white/10 font-mono text-[10px]">
-                <div class="flex flex-col">
-                    <span class="text-white/40 uppercase">High / Low</span>
-                    <span class="text-white/90 mt-0.5"><span class="hi-temp-val">18°</span> / <span class="lo-temp-val">9°</span></span>
-                </div>
-                <div class="flex flex-col border-l border-white/10 pl-3">
-                    <span class="text-white/40 uppercase">Feels Like</span>
-                    <span class="feels-temp-val text-white/90 mt-0.5">16°C</span>
-                </div>
-                <div class="flex flex-col border-l border-white/10 pl-3">
-                    <span class="text-white/40 uppercase">Precip</span>
-                    <span class="precip-val text-sky-300 mt-0.5">10%</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- インタラクティブ 24時間・大気タイムライン＆カスタムSVG温度曲線 -->
-        <section class="atelier-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col gap-3.5 sm:gap-5">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.22em] text-white/45 uppercase">Diurnal Curve</span>
-                    <h3 class="font-sans text-sm sm:text-base font-medium text-white/95">今日1日の空と気温</h3>
-                </div>
-
-                <!-- 1日自動再生ボタン -->
-                <button id="autoplay-btn" onclick="toggleAutoPlay()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/15 transition text-[11px] font-mono tracking-wider uppercase cursor-pointer">
-                    <span id="autoplay-icon-wrap" class="inline-flex"><i data-lucide="play" class="w-3 h-3"></i></span>
-                    <span id="autoplay-text">Play Day</span>
-                </button>
-            </div>
-
-            <!-- カスタムSVG 温度カーブ（クリック／タップで時間帯を直接選択可能） -->
-            <div id="curve-container" class="relative w-full h-24 sm:h-36 select-none cursor-pointer" title="グラフをタップして時間帯を選択">
-                <svg id="curve-svg" viewBox="0 0 800 160" preserveAspectRatio="none" class="w-full h-full overflow-visible">
-                    <defs>
-                        <linearGradient id="curveAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.28)" />
-                            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.0)" />
-                        </linearGradient>
-                    </defs>
-                    <!-- ガイドライン -->
-                    <line x1="0" y1="40" x2="800" y2="40" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 6" />
-                    <line x1="0" y1="100" x2="800" y2="100" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 6" />
-                    <!-- 塗りつぶしエリア -->
-                    <path id="curve-area" class="temp-curve-path" fill="url(#curveAreaGrad)" d="" />
-                    <!-- メインライン -->
-                    <path id="curve-line" class="temp-curve-path" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2" d="" />
-                    <!-- アクティブ時刻の垂直インジケーター -->
-                    <line id="active-vline" x1="0" y1="0" x2="0" y2="155" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-dasharray="3 3" />
-                    <!-- アクティブノード -->
-                    <circle id="active-node-glow" cx="0" cy="0" r="14" fill="rgba(255,255,255,0.18)" />
-                    <circle id="active-node" cx="0" cy="0" r="5" fill="#ffffff" />
-                </svg>
-                <!-- データポイントのクリック用オーバーレイ -->
-                <div id="curve-labels" class="absolute inset-x-0 bottom-0 flex justify-between pointer-events-none px-1">
-                    <!-- JSで動的生成 -->
-                </div>
-            </div>
-
-            <!-- シームレス・タイムスクラバー -->
-            <div class="pt-1">
-                <input id="time-scrubber" type="range" min="0" max="7" step="1" value="3" class="time-scrubber" aria-label="時間帯を選択">
-                <div id="scrubber-ticks" class="grid grid-cols-8 gap-0.5 sm:gap-1 mt-2 text-center">
-                    <!-- JSで各時間のボタンを生成 -->
-                </div>
-            </div>
-        </section>
-
-        <!-- 洗練されたメトリクス・グリッド（モバイルではコンパクトな2×2グリッド） -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-
-            <!-- 1. 風速・風向コンパス -->
-            <div class="atelier-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between min-h-[130px] sm:min-h-[165px]">
-                <div class="flex items-center justify-between font-mono text-[9px] sm:text-[11px] tracking-[0.16em] text-white/45 uppercase">
-                    <span>Wind</span>
-                    <i data-lucide="wind" class="w-3.5 h-3.5 text-white/60"></i>
-                </div>
-                <div class="flex items-center justify-between my-1.5 sm:my-2">
-                    <div>
-                        <div class="flex items-baseline gap-1">
-                            <span id="metric-wind" class="font-serif text-2xl sm:text-4xl font-light text-white">3.2</span>
-                            <span class="font-mono text-[10px] sm:text-xs text-white/55">m/s</span>
-                        </div>
-                        <p id="metric-wind-dir" class="font-sans text-[11px] sm:text-xs text-white/70 mt-0.5">北西の風</p>
-                    </div>
-                    <!-- ミニマル方位計 -->
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-white/15 flex items-center justify-center relative shrink-0">
-                        <span class="absolute -top-2 bg-black/40 px-1 font-mono text-[8px] text-white/60">N</span>
-                        <div id="compass-needle" class="w-full h-full flex items-center justify-center transition-transform duration-700">
-                            <div class="w-0.5 h-5 sm:h-6 bg-gradient-to-t from-transparent via-white/60 to-white rounded-full"></div>
-                        </div>
-                    </div>
-                </div>
-                <div id="metric-wind-scale" class="font-mono text-[9px] text-white/55 tracking-wider uppercase">Breeze // Steady</div>
-            </div>
-
-            <!-- 2. 湿度・大気バランス -->
-            <div class="atelier-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between min-h-[130px] sm:min-h-[165px]">
-                <div class="flex items-center justify-between font-mono text-[9px] sm:text-[11px] tracking-[0.16em] text-white/45 uppercase">
-                    <span>Humidity</span>
-                    <i data-lucide="droplets" class="w-3.5 h-3.5 text-white/60"></i>
-                </div>
-                <div class="my-1.5 sm:my-2">
-                    <div class="flex items-baseline gap-1">
-                        <span id="metric-humidity" class="font-serif text-2xl sm:text-4xl font-light text-white">48</span>
-                        <span class="font-mono text-[10px] sm:text-xs text-white/55">%</span>
-                    </div>
-                    <!-- 精密セグメントバー -->
-                    <div class="grid grid-cols-10 gap-0.5 sm:gap-1 mt-2.5 sm:mt-3.5" id="humidity-segments">
-                        <!-- JSで10セグメント描画 -->
-                    </div>
-                </div>
-                <div id="metric-dew" class="font-sans text-[10px] sm:text-xs text-white/55 truncate">露点 5°C ・ 快適</div>
-            </div>
-
-            <!-- 3. UV指数・放射 -->
-            <div class="atelier-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between min-h-[130px] sm:min-h-[165px]">
-                <div class="flex items-center justify-between font-mono text-[9px] sm:text-[11px] tracking-[0.16em] text-white/45 uppercase">
-                    <span>UV Index</span>
-                    <i data-lucide="sun-medium" class="w-3.5 h-3.5 text-white/60"></i>
-                </div>
-                <div class="my-1.5 sm:my-2">
-                    <div class="flex items-baseline gap-2">
-                        <span id="metric-uv" class="font-serif text-2xl sm:text-4xl font-light text-white">3</span>
-                        <span id="metric-uv-label" class="font-sans text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full border border-white/15 text-white/80">中程度</span>
-                    </div>
-                    <div class="w-full h-[2px] bg-white/15 mt-3 sm:mt-4 relative">
-                        <div id="uv-indicator" class="absolute top-1/2 -translate-y-1/2 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white shadow-[0_0_8px_#fff] transition-all duration-700" style="left: 30%"></div>
-                    </div>
-                </div>
-                <div id="metric-uv-note" class="font-sans text-[10px] sm:text-xs text-white/55 truncate">日中は柔らかな日差し</div>
-            </div>
-
-            <!-- 4. 太陽軌道（日の出・日の入り） -->
-            <div class="atelier-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between min-h-[130px] sm:min-h-[165px]">
-                <div class="flex items-center justify-between font-mono text-[9px] sm:text-[11px] tracking-[0.16em] text-white/45 uppercase">
-                    <span>Solar Arc</span>
-                    <i data-lucide="sunrise" class="w-3.5 h-3.5 text-white/60"></i>
-                </div>
-                <div class="my-0.5">
-                    <svg viewBox="0 0 160 56" class="w-full h-10 sm:h-12 overflow-visible">
-                        <line x1="6" y1="46" x2="154" y2="46" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
-                        <path d="M 14 46 Q 80 -8 146 46" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="3 3" />
-                        <path id="solar-progress-arc" d="M 14 46 Q 80 -8 146 46" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-dasharray="165" stroke-dashoffset="80" />
-                        <circle id="solar-dot" cx="80" cy="19" r="4" fill="#ffffff" />
-                        <circle id="solar-dot-glow" cx="80" cy="19" r="9" fill="rgba(255,255,255,0.2)" />
-                    </svg>
-                </div>
-                <div class="flex items-center justify-between font-mono text-[10px] sm:text-xs">
-                    <div>
-                        <span class="text-[8px] sm:text-[10px] text-white/40 block uppercase">Rise</span>
-                        <span id="metric-sunrise" class="text-white/90">06:34</span>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-[8px] sm:text-[10px] text-white/40 block uppercase">Set</span>
-                        <span id="metric-sunset" class="text-white/90">16:48</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">AETHER</span></div>
+    <div class="top-right">
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+      <button id="refresh-btn" class="icon-btn" type="button" aria-label="天気を取り直す" title="天気を取り直す">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
     </div>
+  </header>
 
-    <!-- ミニマルフッター -->
-    <footer class="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-8 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] font-mono text-white/35 tracking-widest uppercase">
-        <span>AETHER ATMOSPHERIC EDITION // OPEN-METEO LIVE</span>
-        <span>SLIDE TIMELINE TO EXPLORE THE DAY</span>
-    </footer>
+  <nav class="cities" aria-label="場所をえらぶ">
+    <div id="city-list" class="city-list"></div>
+    <button id="edit-cities" class="pill pill-add" type="button" aria-label="場所の追加・削除" title="場所の追加・削除">＋</button>
+  </nav>
 
-    <!-- 非侵入型トースト通知（alertの代替） -->
-    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/20 font-sans text-xs text-white/90 shadow-xl opacity-0 pointer-events-none translate-y-3 whitespace-nowrap">
-        <span id="toast-msg"></span>
+  <div id="alerts" class="alerts"></div>
+
+  <main id="main" hidden>
+    <section class="hero" aria-labelledby="hero-place">
+      <div>
+        <div class="hero-when"><span id="hero-when" class="when-badge">いま</span><span id="hero-when-sub"></span></div>
+        <h1 id="hero-place" class="hero-place">--</h1>
+        <div class="hero-cond"><span id="hero-icon" class="wx"></span><span id="hero-cond">--</span></div>
+        <div class="hero-temp" aria-label=""><span id="hero-temp">--</span><span class="deg" aria-hidden="true">°</span></div>
+        <button id="back-now" class="back-now" type="button" hidden>いまの天気にもどる</button>
+      </div>
+      <div class="orb-wrap" aria-hidden="true">
+        <div class="orb-ring-outer"></div>
+        <div class="orb-ring"></div>
+        <div id="orb-core" class="orb-core"></div>
+        <div id="orb-veil" class="orb-veil"></div>
+      </div>
+      <dl class="hero-stats">
+        <div><dt id="st-hilo-label">最高/最低</dt><dd id="st-hilo">--</dd></div>
+        <div><dt>体感</dt><dd id="st-feels">--</dd></div>
+        <div><dt>降水確率</dt><dd id="st-pop">--</dd></div>
+        <div><dt>雨・雪の量</dt><dd id="st-mm">--</dd></div>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="points-h">
+      <h2 id="points-h">きょうのポイント</h2>
+      <ul id="points" class="points"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="hourly-h">
+      <div class="card-head">
+        <h2 id="hourly-h">1時間ごとの予報</h2>
+        <span class="hint">時間をさわると、上にその時間の天気を出します</span>
+      </div>
+      <div id="hourly" class="hourly"></div>
+      <div class="legend"><span><b>%</b> 降水確率</span><span><b>■</b> 1時間の雨・雪の量（mm）</span></div>
+    </section>
+
+    <section class="card" aria-labelledby="daily-h">
+      <div class="card-head">
+        <h2 id="daily-h">週間予報</h2>
+        <span class="hint">日をさわると、その日の1時間ごとに移ります</span>
+      </div>
+      <ol id="daily" class="daily"></ol>
+    </section>
+
+    <div class="sec-head"><h2 id="detail-h" class="sec-h">いまの詳しい様子</h2></div>
+    <section class="metrics" aria-labelledby="detail-h">
+      <div class="card m-card">
+        <h3>風</h3>
+        <div class="wind-row">
+          <div>
+            <div class="m-val"><strong id="m-wind">--</strong><span>m/s</span></div>
+            <p id="m-wind-dir" class="m-sub">--</p>
+          </div>
+          <div class="compass" aria-hidden="true">
+            <span class="n">北</span>
+            <svg id="m-compass" viewBox="0 0 54 54"><path d="M27 8 L32 22 L27 19 L22 22 Z" fill="#fff"/><line x1="27" y1="19" x2="27" y2="46" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <p id="m-wind-note" class="m-sub">--</p>
+      </div>
+
+      <div class="card m-card">
+        <h3>湿度</h3>
+        <div class="m-val"><strong id="m-hum">--</strong><span>%</span></div>
+        <div id="m-segs" class="segs" aria-hidden="true"></div>
+        <p id="m-dew" class="m-sub">--</p>
+      </div>
+
+      <div class="card m-card">
+        <h3>紫外線</h3>
+        <div class="m-val"><strong id="m-uv">--</strong><span id="m-uv-label" class="m-tag">--</span></div>
+        <div class="uv-bar" aria-hidden="true"><b id="m-uv-dot" style="left:0%"></b></div>
+        <p id="m-uv-note" class="m-sub">--</p>
+      </div>
+
+      <div class="card m-card">
+        <h3>空気（PM2.5）</h3>
+        <div class="m-val"><strong id="m-pm">--</strong><span>µg/m³</span></div>
+        <p id="m-pm-label" class="m-sub">--</p>
+        <p id="m-pm-note" class="m-sub" style="color:var(--text-3)">--</p>
+      </div>
+
+      <div class="card m-card sun-card">
+        <h3 id="m-sun-h">日の出・日の入り</h3>
+        <div class="sun-body">
+          <svg viewBox="0 0 160 56" aria-hidden="true">
+            <line x1="6" y1="46" x2="154" y2="46" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+            <path d="M 14 46 Q 80 -8 146 46" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="3 3"/>
+            <path id="sun-arc" d="M 14 46 Q 80 -8 146 46" fill="none" stroke="rgba(253,224,71,.9)" stroke-width="1.6" stroke-dasharray="165" stroke-dashoffset="165"/>
+            <circle id="sun-glow" cx="80" cy="19" r="9" fill="rgba(253,224,71,.25)"/>
+            <circle id="sun-dot" cx="80" cy="19" r="4" fill="#fde68a"/>
+          </svg>
+          <div class="sun-times">
+            <div>日の出<strong id="m-rise">--:--</strong></div>
+            <div>日の入り<strong id="m-set">--:--</strong></div>
+            <div id="m-daylen">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="empty" class="empty" hidden>
+    <p id="empty-title" style="font-size:18px;color:var(--text)">天気を取れませんでした</p>
+    <p id="empty-msg">電波のよいところで、もう一度ためしてください。</p>
+    <button id="empty-retry" class="btn primary" type="button">もう一度とる</button>
+  </div>
+  <div id="loading" class="empty" hidden><p>天気を取っています…</p></div>
+
+  <footer>
+    天気：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（気象庁などのデータ）・警報：<a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener">気象庁</a><br>
+    <span id="app-version">AETHER</span>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="city-dialog" aria-labelledby="dlg-title">
+  <div class="dlg">
+    <div class="dlg-head">
+      <h2 id="dlg-title">場所の追加・削除</h2>
+      <button id="dlg-close" class="icon-btn" type="button" aria-label="閉じる">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-
-    <script>
-        /**
-         * 都市ごとの座標とオフライン時フォールバック用データ
-         * オンライン時は Open-Meteo API から今日のリアルタイム気象データを自動取得します。
-         */
-        const CITY_COORDS = {
-            tsu: { lat: 34.7186, lon: 136.5057, name: "三重県 津市", isTropical: false },
-            tokyo: { lat: 35.6580, lon: 139.7016, name: "東京都 渋谷区", isTropical: false },
-            kyoto: { lat: 35.0116, lon: 135.7681, name: "京都府 京都市", isTropical: false },
-            sapporo: { lat: 43.0618, lon: 141.3545, name: "北海道 札幌市", isTropical: false },
-            okinawa: { lat: 26.2124, lon: 127.6809, name: "沖縄県 那覇市", isTropical: true }
-        };
-
-        const CITIES = {
-            tsu: {
-                name: "三重県 津市",
-                coords: "34.7186° N, 136.5057° E",
-                high: 18,
-                low: 9,
-                sunrise: "06:34",
-                sunset: "16:48",
-                aqi: "22 // PURE",
-                note: "日中は穏やかな光が差し込み、軽やかなウールジャケットで快適に過ごせます。日が傾くと伊勢湾からの風が冷たくなるため、ストールを携えると安心です。",
-                slots: [
-                    { time: "03:00", phase: "DEEP NIGHT", sky: "night", cond: "clear", temp: 9, feels: 7, precip: 5, wind: 2.1, dir: "北西", deg: 310, hum: 64, uv: 0, poetic: "Silent stars above calm waters", ja: "静寂の星空・凛とした夜気" },
-                    { time: "06:00", phase: "DAWN", sky: "dawn", cond: "clear", temp: 10, feels: 8, precip: 5, wind: 2.4, dir: "北西", deg: 315, hum: 62, uv: 1, poetic: "Pale rose light touching the horizon", ja: "薄紅の夜明け・澄んだ朝の空気" },
-                    { time: "09:00", phase: "MORNING", sky: "morning", cond: "clear", temp: 14, feels: 13, precip: 10, wind: 2.8, dir: "北西", deg: 320, hum: 54, uv: 2, poetic: "Crisp morning clarity", ja: "爽やかな朝晴れ・心地よい陽気" },
-                    { time: "12:00", phase: "MIDDAY", sky: "midday", cond: "clear", temp: 17, feels: 16, precip: 10, wind: 3.2, dir: "北西", deg: 315, hum: 48, uv: 4, poetic: "Crisp autumn sunlight over Ise Bay", ja: "澄み渡る秋晴れ・穏やかな風" },
-                    { time: "15:00", phase: "AFTERNOON", sky: "afternoon", cond: "clear", temp: 18, feels: 17, precip: 10, wind: 3.5, dir: "西", deg: 280, hum: 45, uv: 3, poetic: "Warm golden hour approaching", ja: "柔らかな午後の光・絶好の外出日和" },
-                    { time: "18:00", phase: "DUSK", sky: "sunset", cond: "clear", temp: 14, feels: 12, precip: 10, wind: 3.0, dir: "北西", deg: 305, hum: 55, uv: 0, poetic: "Amber twilight melting into indigo", ja: "茜色から藍色へ移ろう夕暮れ" },
-                    { time: "21:00", phase: "EVENING", sky: "twilight", cond: "clear", temp: 11, feels: 9, precip: 5, wind: 2.5, dir: "北西", deg: 315, hum: 60, uv: 0, poetic: "Velvet night sky with crisp air", ja: "澄み切った夜空・冷え込みに注意" },
-                    { time: "23:00", phase: "LATE NIGHT", sky: "night", cond: "clear", temp: 10, feels: 8, precip: 5, wind: 2.0, dir: "北", deg: 350, hum: 65, uv: 0, poetic: "Deep stillness under starlight", ja: "静かな星月夜・穏やかな深夜" }
-                ]
-            },
-            tokyo: {
-                name: "東京都 渋谷区",
-                coords: "35.6580° N, 139.7016° E",
-                high: 19,
-                low: 10,
-                sunrise: "06:25",
-                sunset: "16:31",
-                aqi: "31 // GOOD",
-                note: "乾いた秋風が心地よい都会の午後。夕暮れ時はビルのガラスに黄金色の光が反射します。夜はライトコートで軽快な散策が楽しめます。",
-                slots: [
-                    { time: "03:00", phase: "DEEP NIGHT", sky: "night", cond: "clear", temp: 10, feels: 9, precip: 10, wind: 1.8, dir: "北", deg: 10, hum: 58, uv: 0, poetic: "City lights humming in cool air", ja: "静かな都市の夜・澄んだ空気" },
-                    { time: "06:00", phase: "DAWN", sky: "dawn", cond: "clear", temp: 11, feels: 10, precip: 10, wind: 2.0, dir: "北東", deg: 35, hum: 56, uv: 1, poetic: "Soft apricot dawn over the skyline", ja: "柔らかな朝焼け・穏やかな目覚め" },
-                    { time: "09:00", phase: "MORNING", sky: "morning", cond: "clear", temp: 15, feels: 14, precip: 10, wind: 2.2, dir: "北東", deg: 45, hum: 49, uv: 3, poetic: "Bright sky stretching across the city", ja: "快晴の朝・清々しい陽気" },
-                    { time: "12:00", phase: "MIDDAY", sky: "midday", cond: "clear", temp: 18, feels: 17, precip: 15, wind: 2.5, dir: "北東", deg: 45, hum: 44, uv: 4, poetic: "High autumn sun with light breeze", ja: "晴れ・乾いた心地よい空気" },
-                    { time: "15:00", phase: "AFTERNOON", sky: "afternoon", cond: "cloudy", temp: 19, feels: 18, precip: 15, wind: 2.9, dir: "東", deg: 85, hum: 46, uv: 2, poetic: "Delicate clouds drifting in warm light", ja: "薄雲が広がる穏やかな午後" },
-                    { time: "18:00", phase: "DUSK", sky: "sunset", cond: "clear", temp: 15, feels: 14, precip: 10, wind: 2.6, dir: "東", deg: 95, hum: 52, uv: 0, poetic: "Crimson horizon behind glass towers", ja: "ドラマチックな黄金色の夕暮れ" },
-                    { time: "21:00", phase: "EVENING", sky: "twilight", cond: "clear", temp: 13, feels: 11, precip: 10, wind: 2.1, dir: "北東", deg: 50, hum: 56, uv: 0, poetic: "Clear indigo evening in the metropolis", ja: "クリアな夜空・過ごしやすい夜" },
-                    { time: "23:00", phase: "LATE NIGHT", sky: "night", cond: "clear", temp: 11, feels: 10, precip: 10, wind: 1.9, dir: "北", deg: 15, hum: 59, uv: 0, poetic: "Tranquil midnight glow", ja: "穏やかな深夜・冷え込みは緩やか" }
-                ]
-            },
-            kyoto: {
-                name: "京都府 京都市",
-                coords: "35.0116° N, 135.7681° E",
-                high: 15,
-                low: 8,
-                sunrise: "06:37",
-                sunset: "16:47",
-                aqi: "18 // PURE",
-                note: "古都の石畳をしっとりと濡らす銀色の雨。撥水性のあるトレンチコートと傘が似合う一日です。夜には雨が上がり、霧を帯びた幻想的な夜空が広がります。",
-                slots: [
-                    { time: "03:00", phase: "DEEP NIGHT", sky: "rain-night", cond: "cloudy", temp: 9, feels: 8, precip: 40, wind: 1.5, dir: "北", deg: 0, hum: 78, uv: 0, poetic: "Low mist gathering over the hills", ja: "しっとりとした曇り空・静かな夜" },
-                    { time: "06:00", phase: "DAWN", sky: "rain-day", cond: "rain", temp: 10, feels: 8, precip: 70, wind: 1.8, dir: "北", deg: 10, hum: 84, uv: 0, poetic: "Gentle rain awakening ancient eaves", ja: "しとしとと降る静かな朝の雨" },
-                    { time: "09:00", phase: "MORNING", sky: "rain-day", cond: "rain", temp: 12, feels: 10, precip: 80, wind: 2.1, dir: "北", deg: 5, hum: 86, uv: 1, poetic: "Silver droplets on autumn foliage", ja: "紅葉を濡らす繊細な雨" },
-                    { time: "12:00", phase: "MIDDAY", sky: "rain-day", cond: "rain", temp: 14, feels: 12, precip: 85, wind: 2.3, dir: "北北西", deg: 345, hum: 88, uv: 1, poetic: "Poetic rainfall through misty air", ja: "風情ある古都の雨・肌寒い午後" },
-                    { time: "15:00", phase: "AFTERNOON", sky: "rain-day", cond: "rain", temp: 15, feels: 13, precip: 75, wind: 2.0, dir: "北", deg: 0, hum: 85, uv: 1, poetic: "Soft drizzle tapering off", ja: "小雨交じり・次第に雨足は弱まる" },
-                    { time: "18:00", phase: "DUSK", sky: "cloudy-dusk", cond: "cloudy", temp: 12, feels: 10, precip: 35, wind: 1.6, dir: "北", deg: 15, hum: 80, uv: 0, poetic: "Clearing mist after the rain", ja: "雨上がりの霞んだ夕暮れ" },
-                    { time: "21:00", phase: "EVENING", sky: "twilight", cond: "clear", temp: 10, feels: 8, precip: 15, wind: 1.4, dir: "北", deg: 5, hum: 76, uv: 0, poetic: "Washed air revealing crisp stars", ja: "雨上がりの澄み切った夜空" },
-                    { time: "23:00", phase: "LATE NIGHT", sky: "night", cond: "clear", temp: 8, feels: 6, precip: 10, wind: 1.2, dir: "北", deg: 0, hum: 78, uv: 0, poetic: "Cool serenity in the valley", ja: "底冷えのする静かな深夜" }
-                ]
-            },
-            sapporo: {
-                name: "北海道 札幌市",
-                coords: "43.0618° N, 141.3545° E",
-                high: 6,
-                low: -2,
-                sunrise: "06:36",
-                sunset: "16:04",
-                aqi: "14 // PURE",
-                note: "冬の気配を色濃く感じる凛とした空気。午後から細かな粉雪が舞う可能性があります。上質なダウンやウールコートで暖かくお過ごしください。",
-                slots: [
-                    { time: "03:00", phase: "DEEP NIGHT", sky: "night", cond: "snow", temp: -2, feels: -6, precip: 45, wind: 4.0, dir: "北西", deg: 325, hum: 74, uv: 0, poetic: "Silent frost crystallizing in the dark", ja: "氷点下の静寂・ちらつく粉雪" },
-                    { time: "06:00", phase: "DAWN", sky: "cloudy-day", cond: "cloudy", temp: -1, feels: -5, precip: 35, wind: 4.2, dir: "北西", deg: 330, hum: 72, uv: 0, poetic: "Silver-blue winter dawn", ja: "銀色の冷たい夜明け・厚い雲" },
-                    { time: "09:00", phase: "MORNING", sky: "cloudy-day", cond: "cloudy", temp: 3, feels: -1, precip: 30, wind: 4.5, dir: "北北西", deg: 340, hum: 68, uv: 1, poetic: "Crisp northern air beneath pale clouds", ja: "曇り・凛と引き締まった冬の空気" },
-                    { time: "12:00", phase: "MIDDAY", sky: "cloudy-day", cond: "cloudy", temp: 6, feels: 2, precip: 25, wind: 4.8, dir: "北北西", deg: 340, hum: 64, uv: 1, poetic: "Diffused winter light over the plains", ja: "曇り時々晴れ・風は冷たく強い" },
-                    { time: "15:00", phase: "AFTERNOON", sky: "cloudy-day", cond: "snow", temp: 4, feels: 0, precip: 55, wind: 5.0, dir: "北西", deg: 320, hum: 72, uv: 0, poetic: "Delicate snowflakes drifting on the wind", ja: "ちらつく雪・急速に気温が低下" },
-                    { time: "18:00", phase: "DUSK", sky: "rain-night", cond: "snow", temp: 1, feels: -3, precip: 60, wind: 4.6, dir: "北西", deg: 325, hum: 76, uv: 0, poetic: "Blue hour veiled in quiet snow", ja: "雪の舞う幻想的な薄暮" },
-                    { time: "21:00", phase: "EVENING", sky: "night", cond: "snow", temp: -1, feels: -5, precip: 50, wind: 4.1, dir: "北西", deg: 330, hum: 78, uv: 0, poetic: "Diamond dust shimmering in night air", ja: "氷点下の雪夜・路面凍結に注意" },
-                    { time: "23:00", phase: "LATE NIGHT", sky: "night", cond: "clear", temp: -2, feels: -6, precip: 20, wind: 3.5, dir: "北", deg: 350, hum: 75, uv: 0, poetic: "Crystalline arctic stillness", ja: "雲が切れ、凍てつく星空へ" }
-                ]
-            },
-            okinawa: {
-                name: "沖縄県 那覇市",
-                coords: "26.2124° N, 127.6809° E",
-                high: 26,
-                low: 20,
-                sunrise: "06:55",
-                sunset: "17:38",
-                aqi: "16 // PURE",
-                note: "ターコイズブルーの海風が吹き抜ける南国の陽気。リネンシャツや軽やかな装いが映える一日です。強い日差しにはサングラスのアクセントを。",
-                slots: [
-                    { time: "03:00", phase: "DEEP NIGHT", sky: "night", cond: "clear", temp: 20, feels: 20, precip: 5, wind: 3.4, dir: "東", deg: 90, hum: 70, uv: 0, poetic: "Warm ocean breeze under southern stars", ja: "心地よい南国の夜風・穏やかな星空" },
-                    { time: "06:00", phase: "DAWN", sky: "dawn", cond: "clear", temp: 21, feels: 21, precip: 5, wind: 3.6, dir: "東", deg: 85, hum: 68, uv: 1, poetic: "Coral pink sunrise over the East China Sea", ja: "珊瑚色に染まる穏やかな夜明け" },
-                    { time: "09:00", phase: "MORNING", sky: "tropical", cond: "clear", temp: 23, feels: 24, precip: 5, wind: 3.9, dir: "東", deg: 90, hum: 64, uv: 5, poetic: "Brilliant turquoise sky and soft trade winds", ja: "突き抜ける青空・爽やかな潮風" },
-                    { time: "12:00", phase: "MIDDAY", sky: "tropical", cond: "clear", temp: 25, feels: 26, precip: 5, wind: 4.1, dir: "東", deg: 90, hum: 60, uv: 8, poetic: "Radiant subtropical sun at zenith", ja: "眩い快晴・夏のような陽気" },
-                    { time: "15:00", phase: "AFTERNOON", sky: "tropical", cond: "clear", temp: 26, feels: 26, precip: 10, wind: 4.3, dir: "東南東", deg: 110, hum: 58, uv: 6, poetic: "Luminous afternoon warmth", ja: "光あふれる午後・海辺の散策に最適" },
-                    { time: "18:00", phase: "DUSK", sky: "sunset", cond: "clear", temp: 23, feels: 23, precip: 10, wind: 3.8, dir: "東", deg: 95, hum: 65, uv: 0, poetic: "Fiery gold sunset over emerald waters", ja: "水平線を染める壮麗なサンセット" },
-                    { time: "21:00", phase: "EVENING", sky: "twilight", cond: "clear", temp: 21, feels: 21, precip: 5, wind: 3.5, dir: "東", deg: 90, hum: 68, uv: 0, poetic: "Balmy island night", ja: "半袖でも心地よい穏やかな夜" },
-                    { time: "23:00", phase: "LATE NIGHT", sky: "night", cond: "clear", temp: 20, feels: 20, precip: 5, wind: 3.2, dir: "東", deg: 85, hum: 70, uv: 0, poetic: "Endless rhythm of night waves", ja: "星が瞬く静かな南国の深夜" }
-                ]
-            }
-        };
-
-        // 空のムードごとのカラーパレット（背景グラデーション＆天体オーブ）
-        const SKY_PALETTES = {
-            dawn: {
-                top: "#171c36", mid: "#4b385c", bot: "#c97b63",
-                core: "#fed7aa", glow: "rgba(251, 146, 60, 0.45)"
-            },
-            morning: {
-                top: "#0e2a47", mid: "#215c8a", bot: "#64a4c4",
-                core: "#fef08a", glow: "rgba(253, 224, 71, 0.4)"
-            },
-            midday: {
-                top: "#0a2240", mid: "#1b4d89", bot: "#4a8cc7",
-                core: "#ffffff", glow: "rgba(186, 230, 253, 0.5)"
-            },
-            afternoon: {
-                top: "#102542", mid: "#2c537a", bot: "#94847a",
-                core: "#fde68a", glow: "rgba(251, 191, 36, 0.45)"
-            },
-            tropical: {
-                top: "#062c43", mid: "#05668d", bot: "#02a9b8",
-                core: "#fef9c3", glow: "rgba(254, 240, 138, 0.55)"
-            },
-            sunset: {
-                top: "#14112e", mid: "#63264a", bot: "#d96b38",
-                core: "#fb923c", glow: "rgba(249, 115, 22, 0.55)"
-            },
-            twilight: {
-                top: "#070b19", mid: "#131e3a", bot: "#243456",
-                core: "#e0e7ff", glow: "rgba(165, 180, 252, 0.35)"
-            },
-            night: {
-                top: "#04060d", mid: "#0b1121", bot: "#162038",
-                core: "#f1f5f9", glow: "rgba(226, 232, 240, 0.3)"
-            },
-            "cloudy-day": {
-                top: "#18212f", mid: "#2d3a4b", bot: "#4f6073",
-                core: "#cbd5e1", glow: "rgba(203, 213, 225, 0.25)"
-            },
-            "cloudy-dusk": {
-                top: "#131724", mid: "#2c3144", bot: "#594c5c",
-                core: "#cbd5e1", glow: "rgba(203, 213, 225, 0.2)"
-            },
-            "rain-day": {
-                top: "#0c1524", mid: "#1a2b40", bot: "#2c4257",
-                core: "#94a3b8", glow: "rgba(125, 211, 252, 0.2)"
-            },
-            "rain-night": {
-                top: "#050912", mid: "#0f1a2b", bot: "#1c2a3e",
-                core: "#94a3b8", glow: "rgba(148, 163, 184, 0.18)"
-            }
-        };
-
-        // アプリ状態
-        let currentCityKey = 'tsu';
-        let currentSlotIndex = 3;
-        let currentCondition = 'clear';
-        let currentSky = 'midday';
-        let autoPlayTimer = null;
-        let toastTimer = null;
-        let activeRequestId = 0; // 非同期通信のレースコンディション防止用ID
-        const liveCache = {}; // 取得済みリアルタイムデータのキャッシュ
-
-        // Lucideアイコンを安全に初期化
-        function safeCreateIcons() {
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
-        }
-
-        // 初期化
-        document.addEventListener('DOMContentLoaded', () => {
-            safeCreateIcons();
-            generateIosTouchIconPng();
-            registerDynamicManifest();
-            updateTodayDateLabel();
-            currentSlotIndex = getNearestSlotIndex();
-            initHumiditySegments();
-            initCurveInteraction();
-            initAtmosphereCanvas();
-            initParallax();
-
-            const scrubber = document.getElementById('time-scrubber');
-            scrubber.addEventListener('input', (e) => {
-                stopAutoPlay();
-                setTimeSlot(parseInt(e.target.value, 10));
-            });
-
-            selectCity('tsu');
-        });
-
-        // iOS Safari向けにCanvasからPNG形式のホーム画面アイコンを動的生成
-        function generateIosTouchIconPng() {
-            try {
-                const c = document.createElement('canvas');
-                c.width = 180;
-                c.height = 180;
-                const ctx = c.getContext('2d');
-                if (!ctx) return;
-
-                const bg = ctx.createLinearGradient(0, 0, 180, 180);
-                bg.addColorStop(0, '#090d16');
-                bg.addColorStop(1, '#1b4d89');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, 180, 180);
-
-                ctx.beginPath();
-                ctx.arc(90, 90, 58, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255,255,255,0.24)';
-                ctx.lineWidth = 1.8;
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(90, 32, 3.5, 0, Math.PI * 2);
-                ctx.fillStyle = '#ffffff';
-                ctx.fill();
-
-                const orb = ctx.createRadialGradient(78, 76, 4, 90, 90, 42);
-                orb.addColorStop(0, '#ffffff');
-                orb.addColorStop(0.55, '#fef08a');
-                orb.addColorStop(1, 'rgba(245, 158, 11, 0.15)');
-                ctx.beginPath();
-                ctx.arc(90, 90, 40, 0, Math.PI * 2);
-                ctx.fillStyle = orb;
-                ctx.fill();
-
-                const link = document.getElementById('apple-touch-icon');
-                if (link) link.href = c.toDataURL('image/png');
-            } catch (e) {
-                console.warn('iOS icon generation skipped:', e);
-            }
-        }
-
-        // 温度曲線エリアのクリック／タップで最寄りの時間帯へ移動
-        function initCurveInteraction() {
-            const container = document.getElementById('curve-container');
-            if (!container) return;
-            container.addEventListener('click', (e) => {
-                const rect = container.getBoundingClientRect();
-                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                const idx = Math.round(ratio * 7);
-                onTickClick(idx);
-            });
-        }
-
-        // 都市データをUI全体へ反映
-        function applyCityData(city) {
-        // 現在時刻に最も近い3時間スロット（03,06,09,12,15,18,21,23時）のインデックスを返す
-        function getNearestSlotIndex() {
-            const hour = new Date().getHours();
-            const targetHours = [3, 6, 9, 12, 15, 18, 21, 23];
-            let bestIdx = 3;
-            let minDiff = 99;
-            targetHours.forEach((th, idx) => {
-                const diff = Math.abs(hour - th);
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    bestIdx = idx;
-                }
-            });
-            return bestIdx;
-        }
-        // 手動リフレッシュ（PWA全画面起動時でも最新天気・日付を再取得可能）
-        async function refreshWeather() {
-            const btn = document.getElementById('refresh-btn');
-            if (btn) btn.classList.add('animate-spin');
-            updateTodayDateLabel();
-            currentSlotIndex = getNearestSlotIndex();
-
-            delete liveCache[currentCityKey];
-            if (currentCityKey === 'gps') {
-                useCurrentLocation(true);
-            } else {
-                await selectCity(currentCityKey, true);
-                showToast('最新の天気データに更新しました');
-            }
-            if (btn) setTimeout(() => btn.classList.remove('animate-spin'), 450);
-        }
-
-        // 都市切り替え（リアルタイム気象API連携＋フォールバック）
-        async function selectCity(cityKey, forceRefresh = false) {
-            if (!CITIES[cityKey] && cityKey !== 'gps') return;
-            currentCityKey = cityKey;
-            const reqId = ++activeRequestId;
-
-            // ナビゲーションボタンのアクティブ表示
-            updateCityButtons(cityKey);
-
-            // まずはキャッシュかデモデータを即座に描画して体感速度を上げる
-            const initialData = (!forceRefresh && liveCache[cityKey]) ? liveCache[cityKey] : CITIES[cityKey];
-            if (initialData) {
-                applyCityData(initialData);
-            }
-
-            // キャッシュがあり強制更新でなければ終了
-            if (!forceRefresh && liveCache[cityKey]) {
-                setSyncStatus('live');
-                return;
-            }
-
-            // Open-Meteo からリアルタイムデータを取得
-            const meta = CITY_COORDS[cityKey];
-            if (!meta) return;
-
-            setSyncStatus('sync');
-            try {
-                const liveData = await fetchLiveWeather(meta.lat, meta.lon, meta.name, meta.isTropical);
-                liveCache[cityKey] = liveData;
-                // レースコンディション対策：最新のリクエストのみ反映
-                if (reqId === activeRequestId && currentCityKey === cityKey) {
-                    applyCityData(liveData);
-                    setSyncStatus('live');
-                }
-            } catch (err) {
-                console.warn('Live weather fetch failed, using fallback:', err);
-                if (reqId === activeRequestId) {
-                    setSyncStatus('demo');
-                    showToast('オフラインのためデモデータを表示中');
-                }
-            }
-        }
-
-        // GPSで現在地のリアルタイム天気を取得
-        function useCurrentLocation(isRefresh = false) {
-            if (!navigator.geolocation) {
-                showToast('この端末では位置情報が利用できません');
-                return;
-            }
-
-            currentCityKey = 'gps';
-            const reqId = ++activeRequestId;
-            updateCityButtons('gps');
-            setSyncStatus('sync');
-            showToast(isRefresh ? '現在地の最新天気を更新中...' : '現在地を取得しています...');
-
-            navigator.geolocation.getCurrentPosition(
-                async (pos) => {
-                    if (reqId !== activeRequestId) return;
-                    const lat = pos.coords.latitude;
-                    const lon = pos.coords.longitude;
-                    try {
-                        let placeName = '現在地';
-                        try {
-                            const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ja`);
-                            if (geoRes.ok) {
-                                const geo = await geoRes.json();
-                                const pref = geo.principalSubdivision || '';
-                                const city = geo.city || geo.locality || '';
-                                if (pref || city) placeName = `${pref} ${city}`.trim();
-                            }
-                        } catch (_) {}
-
-                        const isTropical = lat < 28;
-                        const liveData = await fetchLiveWeather(lat, lon, placeName, isTropical);
-                        if (reqId !== activeRequestId) return;
-
-                        liveCache['gps'] = liveData;
-                        CITIES['gps'] = liveData;
-                        applyCityData(liveData);
-                        setSyncStatus('live');
-                        showToast(`${placeName}の最新天気を取得しました`);
-                    } catch (err) {
-                        console.error(err);
-                        if (reqId === activeRequestId) {
-                            setSyncStatus('demo');
-                            showToast('天気データの取得に失敗しました');
-                        }
-                    }
-                },
-                (err) => {
-                    console.warn('Geolocation error:', err);
-                    if (reqId === activeRequestId) {
-                        showToast('位置情報の許可が必要です（津市を表示します）');
-                        selectCity('tsu');
-                    }
-                },
-                { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
-            );
-        }
-
-            // 8つの時間スロット（03, 06, 09, 12, 15, 18, 21, 23時）を抽出
-            const hourIndices = [3, 6, 9, 12, 15, 18, 21, 23];
-            const labels = ["03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00", "23:00"];
-            const phases = ["DEEP NIGHT", "DAWN", "MORNING", "MIDDAY", "AFTERNOON", "DUSK", "EVENING", "LATE NIGHT"];
-
-            const h = wData.hourly || {};
-            const slots = hourIndices.map((hrIdx, idx) => {
-                const code = h.weather_code?.[hrIdx] ?? 0;
-                const mapped = mapWmoCode(code, idx, isTropical);
-                const deg = Math.round(h.wind_direction_10m?.[hrIdx] ?? 0);
-                return {
-                    time: labels[idx],
-                    phase: phases[idx],
-                    sky: mapped.sky,
-                    cond: mapped.cond,
-                    temp: Math.round(h.temperature_2m?.[hrIdx] ?? 15),
-                    feels: Math.round(h.apparent_temperature?.[hrIdx] ?? 15),
-                    precip: Math.round(h.precipitation_probability?.[hrIdx] ?? 0),
-                    wind: Number((h.wind_speed_10m?.[hrIdx] ?? 0).toFixed(1)),
-                    dir: degToJaDir(deg),
-                    deg: deg,
-                    hum: Math.round(h.relative_humidity_2m?.[hrIdx] ?? 50),
-                    uv: Math.round(h.uv_index?.[hrIdx] ?? 0),
-                    poetic: mapped.poetic,
-                    ja: mapped.ja
-                };
-            });
-
-            const high = Math.round(wData.daily?.temperature_2m_max?.[0] ?? Math.max(...slots.map(s => s.temp)));
-            const low = Math.round(wData.daily?.temperature_2m_min?.[0] ?? Math.min(...slots.map(s => s.temp)));
-            const rawSunrise = wData.daily?.sunrise?.[0] || "T06:30";
-            const rawSunset = wData.daily?.sunset?.[0] || "T17:00";
-            const sunrise = rawSunrise.includes('T') ? rawSunrise.split('T')[1].slice(0, 5) : "06:30";
-            const sunset = rawSunset.includes('T') ? rawSunset.split('T')[1].slice(0, 5) : "17:00";
-            const coords = `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(4)}° ${lon >= 0 ? 'E' : 'W'}`;
-
-            return {
-                name: displayName,
-                coords,
-                high,
-                low,
-                sunrise,
-                sunset,
-                aqi: aqiLabel,
-                note: generateDailyNote(high, low, slots),
-                slots
-            };
-        }
-
-        // WMO気象コードをAETHERの空テーマ・気象学的に自然な日本語表現へ変換
-        function mapWmoCode(code, slotIdx, isTropical) {
-            const isNight = slotIdx === 0 || slotIdx >= 6;
-            const isDusk = slotIdx === 5;
-
-            // 雪（71-77, 85-86）
-            if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-                const heavySnow = code === 75 || code === 86;
-                return {
-                    cond: 'snow',
-                    sky: isNight ? 'night' : isDusk ? 'rain-night' : 'cloudy-day',
-                    poetic: isNight ? 'Silent snowflakes drifting under night air' : 'Delicate snowfall veiling the horizon',
-                    ja: heavySnow ? 'しっかりとした降雪・路面状況と防寒に注意' : '雪の舞う静かな空・暖かくしてお過ごしください'
-                };
-            }
-            // 雷雨（95-99）
-            if (code >= 95) {
-                return {
-                    cond: 'rain',
-                    sky: 'rain-night',
-                    poetic: 'Electric atmosphere with passing storms',
-                    ja: '雷を伴う雨・急な突風や激しい雨に注意'
-                };
-            }
-            // 雨・霧雨・にわか雨（51-67, 80-82）
-            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-                const isDrizzle = code >= 51 && code <= 57;
-                const isShower = code >= 80 && code <= 82;
-                return {
-                    cond: 'rain',
-                    sky: isNight || isDusk ? 'rain-night' : 'rain-day',
-                    poetic: isDrizzle ? 'Fine mist and gentle drizzle in the air' : 'Silver droplets tracing through soft mist',
-                    ja: isDrizzle ? '霧雨・しっとりとした湿度の高い空' : isShower ? 'にわか雨の恐れ・折り畳み傘があると安心' : '本降りの雨・しっかりとした雨具のご用意を'
-                };
-            }
-            // 霧（45, 48）
-            if (code === 45 || code === 48) {
-                return {
-                    cond: 'cloudy',
-                    sky: isNight ? 'twilight' : isDusk ? 'cloudy-dusk' : 'cloudy-day',
-                    poetic: 'Soft mist resting gently over the landscape',
-                    ja: '霧が立ち込める幻想的な空気・見通しに注意'
-                };
-            }
-            // 曇り・薄曇り（2, 3）
-            if (code === 2 || code === 3) {
-                const isOvercast = code === 3;
-                return {
-                    cond: 'cloudy',
-                    sky: isNight ? 'twilight' : isDusk ? 'cloudy-dusk' : 'cloudy-day',
-                    poetic: isOvercast ? 'Quiet overcast sky with diffused light' : 'Soft clouds drifting across open sky',
-                    ja: isOvercast ? '厚めの雲が広がる落ち着いた空模様' : '晴れ間も覗く柔らかな薄曇り'
-                };
-            }
-            // 快晴・晴れ（0, 1）
-            const clearSkies = ['night', 'dawn', isTropical ? 'tropical' : 'morning', isTropical ? 'tropical' : 'midday', isTropical ? 'tropical' : 'afternoon', 'sunset', 'twilight', 'night'];
-            const poeticBySlot = [
-                'Deep stillness under clear starlight',
-                'Pale rose dawn touching the horizon',
-                'Crisp morning clarity in fresh air',
-                'Radiant sunlight across an open sky',
-                'Warm afternoon light drifting gently',
-                'Amber twilight melting into indigo',
-                'Velvet evening sky with crisp air',
-                'Tranquil late night beneath the stars'
-            ];
-            const jaBySlot = [
-                '澄み切った星空・静かな深夜',
-                '清々しい夜明け・澄んだ朝の空気',
-                '心地よい朝晴れ・爽やかな陽気',
-                code === 0 ? '雲ひとつない快晴・澄み渡る青空' : '気持ちよく晴れ渡る青空',
-                '柔らかな午後の光・穏やかな陽気',
-                '茜色から藍色へ移ろう美しい夕暮れ',
-                'クリアな夜空・過ごしやすい夜',
-                '星が瞬く静かな夜空'
-            ];
-            return {
-                cond: 'clear',
-                sky: clearSkies[slotIdx] || 'midday',
-                poetic: poeticBySlot[slotIdx],
-                ja: jaBySlot[slotIdx]
-            };
-        }
-
-        // 風向（角度）を日本語の8方位へ変換
-        function degToJaDir(deg) {
-            const dirs = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
-            return dirs[Math.round(((deg % 360) / 45)) % 8];
-        }
-
-        // 気象学標準：Magnus（マグナス）の式による正確な露点温度の算出
-        function calcDewPoint(tempC, rhPercent) {
-            const rh = Math.max(1, Math.min(100, rhPercent));
-            const a = 17.625;
-            const b = 243.04;
-            const alpha = Math.log(rh / 100) + (a * tempC) / (b + tempC);
-            return Math.round((b * alpha) / (a - alpha));
-        }
-
-        // ビューフォート風力階級に基づく風速ステータス
-        function getWindScale(speedMs) {
-            if (speedMs < 0.8) return 'Calm // 静穏';
-            if (speedMs < 3.4) return 'Light Breeze // 穏やか';
-            if (speedMs < 5.5) return 'Gentle Breeze // 心地よい風';
-            if (speedMs < 8.0) return 'Moderate // やや強い風';
-            if (speedMs < 10.8) return 'Fresh Wind // 強めの風';
-            if (speedMs < 13.9) return 'Strong Wind // 強風注意';
-            return 'Gale // 非常に強い風';
-        }
-
-        // 今日の気温・寒暖差・雨雪・強風・UV・乾燥を総合判断したプロ仕様のライフスタイルノート
-        function generateDailyNote(high, low, slots) {
-            const hasRain = slots.some(s => s.cond === 'rain' || s.precip >= 50);
-            const hasSnow = slots.some(s => s.cond === 'snow');
-            const maxWind = Math.max(...slots.map(s => s.wind));
-            const maxUv = Math.max(...slots.map(s => s.uv));
-            const minHum = Math.min(...slots.map(s => s.hum));
-            const diff = high - low;
-
-            let outfit = '';
-            if (high >= 28) {
-                outfit = '日中は真夏のような暑さ。通気性の高い軽やかな装いとこまめな水分補給を心がけて。';
-            } else if (high >= 23) {
-                outfit = '汗ばむほどの暖かな陽気。シャツやリネンなど軽快なスタイルが心地よく映えます。';
-            } else if (high >= 18) {
-                outfit = '過ごしやすい穏やかな一日。薄手のカーディガンやジャケットで快適に外出できます。';
-            } else if (high >= 13) {
-                outfit = '空気はひんやりと爽やか。トレンチやウールジャケットなどの羽織り物が活躍します。';
-            } else if (high >= 8) {
-                outfit = '冬らしい冷え込み。暖かなコートにニットやストールを重ねて首元を守ると安心です。';
-            } else {
-                outfit = '厳しい寒さが続きます。ダウンコートや手袋・マフラーで万全の防寒対策を。';
-            }
-
-            let extra = '';
-            if (hasSnow) {
-                extra = '雪の降る時間帯があるため、防滑性のある靴でお出かけください。';
-            } else if (hasRain) {
-                extra = maxWind >= 7
-                    ? '風を伴う雨の予報です。丈夫な傘と撥水性のあるアウターをご用意ください。'
-                    : '雨の予報が出ているため、折り畳み傘を携えると安心です。';
-            } else if (maxWind >= 8) {
-                extra = `最大風速${maxWind.toFixed(1)}m/sと風がやや強まるため、体感温度は数字より低めになります。`;
-            } else if (diff >= 9) {
-                extra = `1日の寒暖差が${diff}℃と大きいため、脱ぎ着しやすいレイヤードスタイルが快適です。`;
-            } else if (maxUv >= 6) {
-                extra = '日中は紫外線が強まります。サングラスや日焼け止めでさりげなく対策を。';
-            } else if (minHum <= 35) {
-                extra = '空気が乾燥しやすいため、リップやハンドクリームで保湿ケアをお忘れなく。';
-            } else {
-                extra = '大きな天気の崩れはなく、穏やかな光と空気を楽しめる一日になりそうです。';
-            }
-
-            return `${outfit}${extra}`;
-        }
-
-        // タイムラインの時刻ボタンを描画
-        function renderScrubberTicks(slots) {
-            const container = document.getElementById('scrubber-ticks');
-            container.innerHTML = slots.map((s, idx) => `
-                <button onclick="onTickClick(${idx})" class="tick-btn group flex flex-col items-center gap-0.5 py-1 rounded-lg sm:rounded-xl transition cursor-pointer" data-idx="${idx}">
-                    <span class="font-mono text-[9px] sm:text-xs transition-colors">${s.time.slice(0, 2)}h</span>
-                    <span class="font-serif text-xs sm:text-base transition-colors">${s.temp}°</span>
-                </button>
-            `).join('');
-        }
-
-        function onTickClick(idx) {
-            stopAutoPlay();
-            setTimeSlot(idx);
-        }
-
-        // 時間スロットの変更と全UIの同期更新
-        function setTimeSlot(index) {
-            currentSlotIndex = index;
-            const city = CITIES[currentCityKey];
-            const slot = city.slots[index];
-            if (!slot) return;
-
-            // スライダー同期
-            document.getElementById('time-scrubber').value = index;
-
-            // テキスト情報更新
-            document.getElementById('time-phase-badge').textContent = slot.phase;
-            document.getElementById('active-clock').textContent = `${slot.time} JST`;
-            document.getElementById('weather-poetic').textContent = slot.poetic;
-            document.getElementById('weather-ja').textContent = slot.ja;
-            document.getElementById('main-temp').textContent = slot.temp;
-            document.querySelectorAll('.feels-temp-val').forEach(el => el.textContent = `${slot.feels}°C`);
-            document.querySelectorAll('.precip-val').forEach(el => el.textContent = `${slot.precip}%`);
-            document.getElementById('sky-state-code').textContent = slot.cond.toUpperCase();
-
-            // メトリクス更新
-            document.getElementById('metric-wind').textContent = slot.wind.toFixed(1);
-            document.getElementById('metric-wind-dir').textContent = `${slot.dir}の風`;
-            document.getElementById('metric-wind-scale').textContent = getWindScale(slot.wind);
-            document.getElementById('compass-needle').style.transform = `rotate(${slot.deg}deg)`;
-
-            document.getElementById('metric-humidity').textContent = slot.hum;
-            const activeSegs = Math.round(slot.hum / 10);
-            const segs = document.getElementById('humidity-segments').children;
-            for (let i = 0; i < segs.length; i++) {
-                segs[i].style.backgroundColor = i < activeSegs ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.12)';
-            }
-            const dew = calcDewPoint(slot.temp, slot.hum);
-            const comfort = dew >= 20 ? '蒸し暑い' : slot.hum >= 78 ? 'しっとり湿潤' : slot.hum <= 35 ? '乾燥注意' : '快適なバランス';
-            document.getElementById('metric-dew').textContent = `露点 ${dew}°C ・ ${comfort}`;
-
-            // UV指数
-            document.getElementById('metric-uv').textContent = slot.uv;
-            const uvLabel = slot.uv === 0 ? 'なし' : slot.uv <= 2 ? '弱い' : slot.uv <= 5 ? '中程度' : slot.uv <= 7 ? '強い' : '非常に強い';
-            const uvNote = slot.uv === 0 ? '紫外線対策は不要です' : slot.uv <= 2 ? '穏やかな紫外線量です' : slot.uv <= 5 ? '日中は軽い対策を推奨' : 'サングラスや日焼け止め推奨';
-            document.getElementById('metric-uv-label').textContent = uvLabel;
-            document.getElementById('metric-uv-note').textContent = uvNote;
-            document.getElementById('uv-indicator').style.left = `${Math.min(slot.uv * 10, 95)}%`;
-
-            // 実際の日の出・日の入り時刻に基づいた太陽軌道アークの更新
-            updateSolarArc(slot.time, city.sunrise, city.sunset);
-
-            // 空のカラーパレットと天体アート更新
-            applySkyPalette(slot.sky, slot.cond);
-
-            // タイムラインティックのハイライト更新
-            document.querySelectorAll('.tick-btn').forEach(btn => {
-                const isSel = parseInt(btn.dataset.idx, 10) === index;
-                btn.className = isSel
-                    ? 'tick-btn group flex flex-col items-center gap-0.5 py-1 rounded-lg sm:rounded-xl bg-white/15 border border-white/25 text-white transition cursor-pointer'
-                    : 'tick-btn group flex flex-col items-center gap-0.5 py-1 rounded-lg sm:rounded-xl border border-transparent text-white/45 hover:text-white/80 hover:bg-white/5 transition cursor-pointer';
-            });
-
-            // SVG曲線のアクティブノード位置を更新
-            updateActiveCurveNode(city.slots, index);
-        }
-
-        // 空のテーマと天体スカルプチャーの見た目を適用
-        function applySkyPalette(skyKey, condition) {
-            currentSky = skyKey;
-            currentCondition = condition;
-            const palette = SKY_PALETTES[skyKey] || SKY_PALETTES.midday;
-            const root = document.documentElement;
-
-            root.style.setProperty('--bg-top', palette.top);
-            root.style.setProperty('--bg-mid', palette.mid);
-            root.style.setProperty('--bg-bot', palette.bot);
-            root.style.setProperty('--orb-core', palette.core);
-            root.style.setProperty('--orb-glow', palette.glow);
-
-            // スマホのステータスバー色（theme-color）を空の色とシームレスに連動
-            const themeMeta = document.getElementById('meta-theme-color');
-            if (themeMeta) themeMeta.setAttribute('content', palette.top);
-
-            // 曇り・雨・雪の時はガラスベールを前面に出す
-            const veil = document.getElementById('celestial-veil');
-            if (condition === 'cloudy' || condition === 'rain' || condition === 'snow') {
-                veil.classList.add('active');
-            } else {
-                veil.classList.remove('active');
-            }
-        }
-
-        // 時刻文字列（"HH:MM"）を分に変換
-        function timeToMinutes(hhmm) {
-            const [h, m] = (hhmm || "12:00").split(':').map(Number);
-            return (isNaN(h) ? 12 : h) * 60 + (isNaN(m) ? 0 : m);
-        }
-
-        // 実際の日の出・日の入り時刻から太陽軌道アークのドット位置を正確に計算
-        function updateSolarArc(slotTime, sunriseStr, sunsetStr) {
-            const curMin = timeToMinutes(slotTime);
-            const riseMin = timeToMinutes(sunriseStr);
-            const setMin = timeToMinutes(sunsetStr);
-            const daySpan = Math.max(setMin - riseMin, 60);
-
-            const rawT = (curMin - riseMin) / daySpan;
-            const isDay = rawT >= 0 && rawT <= 1;
-            const t = Math.max(0, Math.min(1, rawT));
-
-            // 2次ベジェ曲線 P0(14,46), P1(80,-8), P2(146,46)
-            const x = Math.pow(1 - t, 2) * 14 + 2 * (1 - t) * t * 80 + Math.pow(t, 2) * 146;
-            const y = Math.pow(1 - t, 2) * 46 + 2 * (1 - t) * t * (-8) + Math.pow(t, 2) * 46;
-
-            const dot = document.getElementById('solar-dot');
-            const glow = document.getElementById('solar-dot-glow');
-            const arc = document.getElementById('solar-progress-arc');
-
-            dot.setAttribute('cx', x);
-            dot.setAttribute('cy', y);
-            glow.setAttribute('cx', x);
-            glow.setAttribute('cy', y);
-
-            dot.style.opacity = isDay ? '1' : '0.35';
-            glow.style.opacity = isDay ? '1' : '0';
-            arc.style.strokeDashoffset = 165 * (1 - t);
-        }
-
-        // カスタムSVGの滑らかなベジェ温度曲線を生成
-        function getCurvePoints(slots) {
-            const temps = slots.map(s => s.temp);
-            const minT = Math.min(...temps) - 2;
-            const maxT = Math.max(...temps) + 2;
-            const range = Math.max(maxT - minT, 1);
-
-            const width = 800;
-            const topPad = 24;
-            const botPad = 128;
-
-            return slots.map((s, i) => {
-                const x = (width / (slots.length - 1)) * i;
-                const y = botPad - ((s.temp - minT) / range) * (botPad - topPad);
-                return { x, y };
-            });
-        }
-
-        function renderTempCurve(slots) {
-            const pts = getCurvePoints(slots);
-            let d = `M ${pts[0].x} ${pts[0].y}`;
-            for (let i = 0; i < pts.length - 1; i++) {
-                const p0 = pts[Math.max(i - 1, 0)];
-                const p1 = pts[i];
-                const p2 = pts[i + 1];
-                const p3 = pts[Math.min(i + 2, pts.length - 1)];
-
-                const cp1x = p1.x + (p2.x - p0.x) / 6;
-                const cp1y = p1.y + (p2.y - p0.y) / 6;
-                const cp2x = p2.x - (p3.x - p1.x) / 6;
-                const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-                d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
-            }
-
-            const areaD = `${d} L 800 155 L 0 155 Z`;
-            document.getElementById('curve-line').setAttribute('d', d);
-            document.getElementById('curve-area').setAttribute('d', areaD);
-        }
-
-        function updateActiveCurveNode(slots, index) {
-            const pts = getCurvePoints(slots);
-            const pt = pts[index];
-            if (!pt) return;
-
-            document.getElementById('active-vline').setAttribute('x1', pt.x);
-            document.getElementById('active-vline').setAttribute('x2', pt.x);
-            document.getElementById('active-node').setAttribute('cx', pt.x);
-            document.getElementById('active-node').setAttribute('cy', pt.y);
-            document.getElementById('active-node-glow').setAttribute('cx', pt.x);
-            document.getElementById('active-node-glow').setAttribute('cy', pt.y);
-        }
-
-        // 1日の移ろい自動再生機能
-        function setAutoPlayIcon(iconName) {
-            const wrap = document.getElementById('autoplay-icon-wrap');
-            if (!wrap) return;
-            wrap.innerHTML = `<i data-lucide="${iconName}" class="w-3 h-3"></i>`;
-            safeCreateIcons();
-        }
-
-        function toggleAutoPlay() {
-            if (autoPlayTimer) {
-                stopAutoPlay();
-            } else {
-                document.getElementById('autoplay-text').textContent = 'Pause';
-                setAutoPlayIcon('pause');
-
-                autoPlayTimer = setInterval(() => {
-                    const nextIdx = (currentSlotIndex + 1) % 8;
-                    setTimeSlot(nextIdx);
-                }, 1400);
-            }
-        }
-
-        function stopAutoPlay() {
-            if (autoPlayTimer) {
-                clearInterval(autoPlayTimer);
-                autoPlayTimer = null;
-                document.getElementById('autoplay-text').textContent = 'Play Day';
-                setAutoPlayIcon('play');
-            }
-        }
-
-        // 天体スカルプチャーの微細なマウスパララックス効果
-        function initParallax() {
-            const wrap = document.getElementById('celestial-wrap');
-            window.addEventListener('mousemove', (e) => {
-                if (window.innerWidth < 768) return;
-                const x = (e.clientX / window.innerWidth - 0.5) * 22;
-                const y = (e.clientY / window.innerHeight - 0.5) * 22;
-                wrap.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-            });
-        }
-
-        // 背景の高度な大気パーティクル・シミュレーション（雨・雪・星空・光の粒子）
-        function initAtmosphereCanvas() {
-            const canvas = document.getElementById('atmosphere-canvas');
-            const ctx = canvas.getContext('2d');
-            let w, h;
-            const particles = [];
-            const COUNT = 95;
-
-            function resize() {
-                w = canvas.width = window.innerWidth;
-                h = canvas.height = window.innerHeight;
-            }
-            window.addEventListener('resize', resize);
-            resize();
-
-            for (let i = 0; i < COUNT; i++) {
-                particles.push({
-                    x: Math.random() * w,
-                    y: Math.random() * h,
-                    r: Math.random() * 1.8 + 0.4,
-                    vx: (Math.random() - 0.5) * 0.4,
-                    vy: Math.random() * 1.2 + 0.4,
-                    alpha: Math.random() * 0.65 + 0.15,
-                    phase: Math.random() * Math.PI * 2
-                });
-            }
-
-            function render() {
-                ctx.clearRect(0, 0, w, h);
-                const now = Date.now() * 0.002;
-                const isNight = currentSky === 'night' || currentSky === 'twilight' || currentSky === 'rain-night';
-
-                for (let i = 0; i < particles.length; i++) {
-                    const p = particles[i];
-
-                    if (currentCondition === 'rain') {
-                        // 繊細な斜めの雨筋
-                        ctx.beginPath();
-                        ctx.strokeStyle = `rgba(186, 230, 253, ${p.alpha * 0.55})`;
-                        ctx.lineWidth = 1;
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(p.x - 3, p.y + 18);
-                        ctx.stroke();
-
-                        p.y += p.vy * 11;
-                        p.x -= 1.8;
-                    } else if (currentCondition === 'snow') {
-                        // 舞い落ちる粉雪
-                        ctx.beginPath();
-                        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * 0.85})`;
-                        ctx.arc(p.x, p.y, p.r * 1.35, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        p.y += p.vy * 1.4;
-                        p.x += Math.sin(now + p.phase) * 0.8 - 0.4;
-                    } else if (isNight) {
-                        // 瞬く星々
-                        const twinkle = Math.sin(now * 1.5 + p.phase) * 0.4 + 0.6;
-                        ctx.beginPath();
-                        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * twinkle})`;
-                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        p.y -= p.vy * 0.06;
-                    } else {
-                        // 昼・夕暮れの浮遊する大気の光粒子
-                        const glow = Math.sin(now + p.phase) * 0.3 + 0.7;
-                        ctx.beginPath();
-                        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * 0.35 * glow})`;
-                        ctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        p.y -= p.vy * 0.28;
-                        p.x += Math.cos(now * 0.6 + p.phase) * 0.3;
-                    }
-
-                    // 画面端のループ処理
-                    if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
-                    if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
-                    if (p.x > w + 20) { p.x = -20; p.y = Math.random() * h; }
-                    if (p.x < -20) { p.x = w + 20; p.y = Math.random() * h; }
-                }
-
-                requestAnimationFrame(render);
-            }
-
-            render();
-        }
-    </script>
+    <div>
+      <h3>場所をさがして追加</h3>
+      <form id="search-form" class="search" role="search">
+        <input id="search-input" type="search" placeholder="例：伊勢、名古屋、大阪" autocomplete="off" enterkeyhint="search" aria-label="場所の名前">
+        <button class="btn primary" type="submit">さがす</button>
+      </form>
+      <p id="search-msg" class="search-msg" role="status" aria-live="polite"></p>
+      <ul id="result-list" class="result-list"></ul>
+    </div>
+    <div>
+      <h3>登録している場所（ボタンの順）</h3>
+      <ul id="edit-list" class="edit-list"></ul>
+    </div>
+    <button id="reset-cities" class="btn" type="button">最初の5か所にもどす</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const APP_VERSION = '2.0.0';
+const STATE_KEY = 'aether_state_v2';
+const CACHE_KEY = 'aether_cache_v2';
+const MAX_CITIES = 10;
+const FRESH_MS = 10 * 60 * 1000;      // これより新しければ取り直さない
+const AUTO_MS = 15 * 60 * 1000;       // 画面にもどったとき、これより古ければ取り直す
+const CURRENT_OK_MS = 60 * 60 * 1000; // 「いま」の実況を使ってよい古さ
+
+// 最初の5か所。jma は気象庁の警報・注意報の府県コードと市区町村コード
+const PRESETS = [
+  { id: 'tsu', name: '津', full: '三重県 津市', lat: 34.7186, lon: 136.5057, jma: { office: '240000', areas: ['2420111', '2420112'], label: '津市' } },
+  { id: 'tokyo', name: '東京', full: '東京都 渋谷区', lat: 35.6580, lon: 139.7016, jma: { office: '130000', areas: ['1311300'], label: '渋谷区' } },
+  { id: 'kyoto', name: '京都', full: '京都府 京都市', lat: 35.0116, lon: 135.7681, jma: { office: '260000', areas: ['2610000'], label: '京都市' } },
+  { id: 'sapporo', name: '札幌', full: '北海道 札幌市', lat: 43.0618, lon: 141.3545, jma: { office: '016000', areas: ['0110000'], label: '札幌市' } },
+  { id: 'naha', name: '那覇', full: '沖縄県 那覇市', lat: 26.2124, lon: 127.6809, jma: { office: '471000', areas: ['4720100'], label: '那覇市' } }
+];
+
+// 気象庁の警報・注意報の種類（2026年5月からの新しい形式）
+const WARN = {
+  '33': ['大雨特別警報（レベル5）', 'sp'], '43': ['大雨危険警報（レベル4）', 'danger'], '03': ['大雨警報（レベル3）', 'warn'], '10': ['大雨注意報（レベル2）', 'adv'],
+  '39': ['土砂災害特別警報（レベル5）', 'sp'], '49': ['土砂災害危険警報（レベル4）', 'danger'], '09': ['土砂災害警報（レベル3）', 'warn'], '29': ['土砂災害注意報（レベル2）', 'adv'],
+  '38': ['高潮特別警報（レベル5）', 'sp'], '48': ['高潮危険警報（レベル4）', 'danger'], '08': ['高潮警報（レベル3）', 'warn'], '19': ['高潮注意報（レベル2）', 'adv'],
+  '35': ['暴風特別警報', 'sp'], '05': ['暴風警報', 'warn'], '15': ['強風注意報', 'adv'],
+  '32': ['暴風雪特別警報', 'sp'], '02': ['暴風雪警報', 'warn'], '13': ['風雪注意報', 'adv'],
+  '36': ['大雪特別警報', 'sp'], '06': ['大雪警報', 'warn'], '12': ['大雪注意報', 'adv'],
+  '37': ['波浪特別警報', 'sp'], '07': ['波浪警報', 'warn'], '16': ['波浪注意報', 'adv'],
+  '14': ['雷注意報', 'adv'], '17': ['融雪注意報', 'adv'], '20': ['濃霧注意報', 'adv'], '21': ['乾燥注意報', 'adv'],
+  '22': ['なだれ注意報', 'adv'], '23': ['低温注意報', 'adv'], '24': ['霜注意報', 'adv'], '25': ['着氷注意報', 'adv'], '26': ['着雪注意報', 'adv']
+};
+const SEV = { sp: 0, danger: 1, warn: 2, adv: 3 };
+
+// 空の色（元のデザインのパレット）
+const PALETTES = {
+  dawn: { top: '#171c36', mid: '#4b385c', bot: '#c97b63', core: '#fed7aa', glow: 'rgba(251,146,60,.45)' },
+  morning: { top: '#0e2a47', mid: '#215c8a', bot: '#64a4c4', core: '#fef08a', glow: 'rgba(253,224,71,.4)' },
+  midday: { top: '#0a2240', mid: '#1b4d89', bot: '#4a8cc7', core: '#ffffff', glow: 'rgba(186,230,253,.5)' },
+  afternoon: { top: '#102542', mid: '#2c537a', bot: '#94847a', core: '#fde68a', glow: 'rgba(251,191,36,.45)' },
+  tropical: { top: '#062c43', mid: '#05668d', bot: '#02a9b8', core: '#fef9c3', glow: 'rgba(254,240,138,.55)' },
+  sunset: { top: '#14112e', mid: '#63264a', bot: '#d96b38', core: '#fb923c', glow: 'rgba(249,115,22,.55)' },
+  twilight: { top: '#070b19', mid: '#131e3a', bot: '#243456', core: '#e0e7ff', glow: 'rgba(165,180,252,.35)' },
+  night: { top: '#04060d', mid: '#0b1121', bot: '#162038', core: '#f1f5f9', glow: 'rgba(226,232,240,.3)' },
+  'cloudy-day': { top: '#18212f', mid: '#2d3a4b', bot: '#4f6073', core: '#cbd5e1', glow: 'rgba(203,213,225,.25)' },
+  'cloudy-dusk': { top: '#131724', mid: '#2c3144', bot: '#594c5c', core: '#cbd5e1', glow: 'rgba(203,213,225,.2)' },
+  'rain-day': { top: '#0c1524', mid: '#1a2b40', bot: '#2c4257', core: '#94a3b8', glow: 'rgba(125,211,252,.2)' },
+  'rain-night': { top: '#050912', mid: '#0f1a2b', bot: '#1c2a3e', core: '#94a3b8', glow: 'rgba(148,163,184,.18)' }
+};
+
+const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const two = (n) => String(n).padStart(2, '0');
+const num = (v, d = 0) => (typeof v === 'number' && isFinite(v) ? v : d);
+
+/* ---------- 保存 ---------- */
+function validCity(c) {
+  return c && typeof c.id === 'string' && typeof c.name === 'string' && isFinite(c.lat) && isFinite(c.lon)
+    && Math.abs(c.lat) <= 90 && Math.abs(c.lon) <= 180;
+}
+function loadState() {
+  const base = { cities: PRESETS.map((c) => ({ ...c })), selected: 'tsu', gps: null };
+  try {
+    const s = JSON.parse(localStorage.getItem(STATE_KEY));
+    if (!s || !Array.isArray(s.cities)) return base;
+    const cities = s.cities.filter(validCity).slice(0, MAX_CITIES).map((c) => {
+      const p = PRESETS.find((x) => x.id === c.id);
+      return p ? { ...p } : { id: c.id, name: String(c.name).slice(0, 20), full: String(c.full || c.name).slice(0, 60), lat: +c.lat, lon: +c.lon };
+    });
+    const gps = s.gps && isFinite(s.gps.lat) && isFinite(s.gps.lon) ? { lat: +s.gps.lat, lon: +s.gps.lon } : null;
+    const out = { cities: cities.length ? cities : base.cities, selected: s.selected, gps };
+    const ok = out.selected === 'gps' ? !!gps : out.cities.some((c) => c.id === out.selected);
+    if (!ok) out.selected = out.cities[0].id;
+    return out;
+  } catch (e) { return base; }
+}
+function saveState() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) { /* 容量不足などは無視 */ }
+}
+function loadCache() {
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; }
+}
+function saveCache() {
+  // 登録していない場所の控えは消す
+  const keep = new Set(state.cities.map((c) => c.id).concat('gps'));
+  Object.keys(cache).forEach((k) => { if (!keep.has(k)) delete cache[k]; });
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) {
+    try { const one = { [state.selected]: cache[state.selected] }; localStorage.setItem(CACHE_KEY, JSON.stringify(one)); } catch (_) {}
+  }
+}
+
+let state = loadState();
+let cache = loadCache();
+let view = null;          // いま表示している {place, w, aqi, at, nowIdx}
+let selectedHour = null;  // 時間を選んでいるときの hourly の番号
+let reqSeq = 0;
+const warnCache = {};
+
+/* ---------- 天気の言葉とアイコン ---------- */
+function wx(code) {
+  code = num(code, 3);
+  const T = {
+    0: ['快晴', 'clear'], 1: ['晴れ', 'clear'], 2: ['晴れ時々くもり', 'partly'], 3: ['くもり', 'cloud'],
+    45: ['霧', 'fog'], 48: ['霧', 'fog'],
+    51: ['弱い霧雨', 'drizzle'], 53: ['霧雨', 'drizzle'], 55: ['強い霧雨', 'drizzle'], 56: ['凍る霧雨', 'drizzle'], 57: ['凍る霧雨', 'drizzle'],
+    61: ['小雨', 'rain'], 63: ['雨', 'rain'], 65: ['強い雨', 'heavy'], 66: ['凍る雨', 'rain'], 67: ['強い凍る雨', 'heavy'],
+    71: ['小雪', 'snow'], 73: ['雪', 'snow'], 75: ['大雪', 'snow'], 77: ['霧雪', 'snow'],
+    80: ['にわか雨', 'rain'], 81: ['強めのにわか雨', 'rain'], 82: ['激しいにわか雨', 'heavy'],
+    85: ['にわか雪', 'snow'], 86: ['強いにわか雪', 'snow'],
+    95: ['雷雨', 'thunder'], 96: ['ひょうを伴う雷雨', 'thunder'], 99: ['ひょうを伴う雷雨', 'thunder']
+  };
+  const [text, kind] = T[code] || ['くもり', 'cloud'];
+  const cond = kind === 'clear' || kind === 'partly' ? 'clear' : kind === 'cloud' || kind === 'fog' ? 'cloudy' : kind === 'snow' ? 'snow' : 'rain';
+  return { text, kind, cond, code };
+}
+const isSnowCode = (c) => (c >= 71 && c <= 77) || c === 85 || c === 86;
+const isWetCode = (c) => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
+
+function iconSvg(kind, night) {
+  const sun = '<g stroke="#fcd34d" stroke-width="2" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></g><circle cx="16" cy="16" r="6" fill="#fcd34d"/>';
+  const moon = '<path d="M20.5 5.5a10.5 10.5 0 1 0 6 15.2A8.5 8.5 0 0 1 20.5 5.5z" fill="#e2e8f0"/>';
+  const cloud = (dy, fill) => `<path transform="translate(0 ${dy})" d="M9.5 25h13a5.5 5.5 0 0 0 .9-10.93A7.5 7.5 0 0 0 9.4 13.3 6 6 0 0 0 9.5 25z" fill="${fill || '#f1f5f9'}"/>`;
+  const small = (g) => `<g transform="scale(.6)">${g}</g>`;
+  let b = '';
+  switch (kind) {
+    case 'clear': b = night ? moon : sun; break;
+    case 'partly': b = small(night ? moon : sun) + cloud(3); break;
+    case 'cloud': b = '<path transform="translate(5 -5) scale(.7)" d="M9.5 25h13a5.5 5.5 0 0 0 .9-10.93A7.5 7.5 0 0 0 9.4 13.3 6 6 0 0 0 9.5 25z" fill="#94a3b8"/>' + cloud(2); break;
+    case 'fog': b = cloud(-4, '#cbd5e1') + '<g stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"><path d="M6 25h20M9 29h14"/></g>'; break;
+    case 'drizzle': b = cloud(-4, '#cbd5e1') + '<g fill="#7dd3fc"><circle cx="11" cy="25" r="1.4"/><circle cx="17" cy="27" r="1.4"/><circle cx="23" cy="25" r="1.4"/></g>'; break;
+    case 'rain': b = cloud(-4, '#cbd5e1') + '<g stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"><path d="M11 24l-1.5 4M17 24l-1.5 4M23 24l-1.5 4"/></g>'; break;
+    case 'heavy': b = cloud(-4, '#94a3b8') + '<g stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"><path d="M9 23l-2 6M14 23l-2 6M19 23l-2 6M24 23l-2 6"/></g>'; break;
+    case 'snow': b = cloud(-4, '#e2e8f0') + '<g fill="#fff"><circle cx="10" cy="25" r="1.7"/><circle cx="16" cy="28" r="1.7"/><circle cx="22" cy="25" r="1.7"/></g>'; break;
+    case 'thunder': b = cloud(-4, '#94a3b8') + '<path d="M17 20l-4 6h3.5l-2 5 6-7.5h-3.5l2-3.5z" fill="#facc15"/>'; break;
+    default: b = cloud(0);
+  }
+  return `<svg viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`;
+}
+
+/* ---------- 時刻 ---------- */
+// 'YYYY-MM-DDTHH:MM' → 分
+const minutesOf = (t) => (t && t.length >= 16 ? (+t.slice(11, 13)) * 60 + (+t.slice(14, 16)) : 0);
+const dateOf = (t) => t.slice(0, 10);
+function weekdayOf(ymd) { const [y, m, d] = ymd.split('-').map(Number); return new Date(y, m - 1, d).getDay(); }
+function mdw(ymd) { const [, m, d] = ymd.split('-').map(Number); return `${m}/${d}（${WEEK[weekdayOf(ymd)]}）`; }
+function hm(ms) { const d = new Date(ms); return `${d.getHours()}:${two(d.getMinutes())}`; }
+function mdhm(ms) { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${two(d.getMinutes())}`; }
+
+// その場所の「いま」にあたる hourly の番号
+function findNowIdx(w) {
+  const off = num(w.utc_offset_seconds, 9 * 3600);
+  const key = new Date(Date.now() + off * 1000).toISOString().slice(0, 13);
+  const times = w.hourly.time;
+  const i = times.findIndex((t) => t.slice(0, 13) === key);
+  if (i >= 0) return i;
+  return times[0].slice(0, 13) > key ? 0 : times.length - 1;
+}
+function dayIdxOf(w, t) { return w.daily.time.indexOf(dateOf(t)); }
+
+/* ---------- 空の色 ---------- */
+function skyKey(w, t, kind, lat) {
+  const di = dayIdxOf(w, t);
+  const m = minutesOf(t);
+  const rise = di >= 0 && w.daily.sunrise[di] ? minutesOf(w.daily.sunrise[di]) : 390;
+  const set = di >= 0 && w.daily.sunset[di] ? minutesOf(w.daily.sunset[di]) : 1020;
+  let phase;
+  if (m >= rise - 50 && m < rise + 50) phase = 'dawn';
+  else if (m >= rise + 50 && m < set - 60) phase = 'day';
+  else if (m >= set - 60 && m < set + 30) phase = 'dusk';
+  else if (m >= set + 30 && m < set + 120) phase = 'twilight';
+  else phase = 'night';
+  const c = wx(kind).cond;
+  if (c === 'rain' || c === 'snow') return phase === 'day' ? 'rain-day' : phase === 'night' || phase === 'twilight' ? 'rain-night' : 'cloudy-dusk';
+  if (c === 'cloudy') return phase === 'day' ? 'cloudy-day' : phase === 'night' || phase === 'twilight' ? 'twilight' : 'cloudy-dusk';
+  if (phase === 'dawn') return 'dawn';
+  if (phase === 'dusk') return 'sunset';
+  if (phase === 'twilight') return 'twilight';
+  if (phase === 'night') return 'night';
+  if (lat < 28) return 'tropical';
+  const h = m / 60;
+  return h < 10 ? 'morning' : h < 14 ? 'midday' : 'afternoon';
+}
+function applySky(key, cond, kind, mm) {
+  const p = PALETTES[key] || PALETTES.midday;
+  const r = document.documentElement.style;
+  r.setProperty('--bg-top', p.top); r.setProperty('--bg-mid', p.mid); r.setProperty('--bg-bot', p.bot);
+  r.setProperty('--orb-core', p.core); r.setProperty('--orb-glow', p.glow);
+  $('#meta-theme').setAttribute('content', p.top);
+  const veil = $('#orb-veil');
+  veil.classList.toggle('on', kind !== 'clear');
+  veil.classList.toggle('thick', cond === 'rain' || cond === 'snow' || kind === 'cloud' || kind === 'fog');
+  atmo.set(cond, key === 'night' || key === 'twilight' || key === 'rain-night', mm);
+}
+
+/* ---------- 天気を取る ---------- */
+async function fetchJson(url, ms = 12000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+async function fetchWeather(place) {
+  const q = `latitude=${place.lat.toFixed(4)}&longitude=${place.lon.toFixed(4)}`;
+  const url = 'https://api.open-meteo.com/v1/forecast?' + q
+    + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,is_day'
+    + '&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day'
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max'
+    + '&wind_speed_unit=ms&timezone=auto&forecast_days=7';
+  const w = await fetchJson(url);
+  if (!w || !w.hourly || !Array.isArray(w.hourly.time) || !w.hourly.time.length || !w.daily || !Array.isArray(w.daily.time) || !w.daily.time.length) {
+    throw new Error('予報の形が想定と違います');
+  }
+  return w;
+}
+async function fetchAqi(place) {
+  const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat.toFixed(4)}&longitude=${place.lon.toFixed(4)}&current=pm2_5&timezone=auto`;
+  const a = await fetchJson(url, 8000);
+  const v = a && a.current && a.current.pm2_5;
+  return typeof v === 'number' && isFinite(v) ? Math.round(v) : null;
+}
+
+/* ---------- 場所 ---------- */
+function getPlace(id) {
+  if (id === 'gps') return state.gps ? { id: 'gps', name: '現在地', full: '現在地', lat: state.gps.lat, lon: state.gps.lon } : null;
+  return state.cities.find((c) => c.id === id) || null;
+}
+
+function renderPills() {
+  const list = $('#city-list');
+  const gpsPressed = state.selected === 'gps';
+  const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>';
+  list.innerHTML = `<button class="pill" type="button" data-id="gps" aria-pressed="${gpsPressed}">${pin}現在地</button>`
+    + state.cities.map((c) => `<button class="pill" type="button" data-id="${esc(c.id)}" aria-pressed="${state.selected === c.id}">${esc(c.name)}</button>`).join('');
+  const on = list.querySelector('[aria-pressed="true"]');
+  if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+async function showPlace(id, opts = {}) {
+  const place = getPlace(id);
+  if (!place) return;
+  if (state.selected !== id) selectedHour = null;
+  state.selected = id;
+  saveState();
+  renderPills();
+  loadWarnings(place);
+  const c = cache[id];
+  if (c && c.w) {
+    render(place, c);
+    if (!opts.force && Date.now() - c.at < FRESH_MS) { setStatus('ok', c.at); return; }
+  } else {
+    $('#main').hidden = true; $('#empty').hidden = true; $('#loading').hidden = false;
+  }
+  await refresh(place);
+}
+
+async function refresh(place, quiet = false) {
+  const seq = ++reqSeq;
+  setStatus('loading');
+  $('#refresh-btn').classList.add('spin');
+  try {
+    const [w, aqi] = await Promise.all([fetchWeather(place), fetchAqi(place).catch(() => null)]);
+    if (seq !== reqSeq) return;
+    const entry = { at: Date.now(), w, aqi, lat: place.lat, lon: place.lon };
+    cache[place.id] = entry;
+    saveCache();
+    render(place, entry);
+    setStatus('ok', entry.at);
+  } catch (e) {
+    if (seq !== reqSeq) return;
+    console.warn('天気を取れませんでした', e);
+    const c = cache[place.id];
+    if (c && c.w) {
+      setStatus('offline', c.at);
+      if (!quiet) toast(`天気を取れません。${mdhm(c.at)} に取った予報を出しています`);
+    } else {
+      setStatus('error');
+      $('#main').hidden = true; $('#loading').hidden = true; $('#empty').hidden = false;
+      $('#empty-msg').textContent = navigator.onLine === false
+        ? 'いまは電波がつながっていません。つながったら「もう一度とる」を押してください。'
+        : '天気の配信元につながりませんでした。少し待ってから、もう一度ためしてください。';
+    }
+  } finally {
+    if (seq === reqSeq) $('#refresh-btn').classList.remove('spin');
+  }
+}
+
+function setStatus(mode, at) {
+  const el = $('#status');
+  el.classList.toggle('warn', mode === 'offline' || mode === 'error');
+  el.textContent = mode === 'loading' ? '更新中…'
+    : mode === 'ok' ? `${hm(at)} 更新`
+    : mode === 'offline' ? `オフライン・${mdhm(at)} の予報`
+    : mode === 'locating' ? '現在地をさがしています…'
+    : mode === 'error' ? '取れませんでした' : '';
+}
+
+/* ---------- 表示 ---------- */
+function hourData(w, i) {
+  const H = w.hourly;
+  return {
+    t: H.time[i], temp: num(H.temperature_2m[i]), feels: num(H.apparent_temperature[i]), hum: num(H.relative_humidity_2m[i], 50),
+    code: num(H.weather_code[i], 3), wind: num(H.wind_speed_10m[i]), deg: num(H.wind_direction_10m[i]), gust: num(H.wind_gusts_10m[i]),
+    pop: num(H.precipitation_probability[i]), mm: num(H.precipitation[i]), uv: num(H.uv_index[i]), isDay: num(H.is_day[i], 1) === 1
+  };
+}
+function heroData() {
+  const { w, nowIdx, at } = view;
+  if (selectedHour != null) return { ...hourData(w, selectedHour), mode: 'hour' };
+  const h = hourData(w, nowIdx);
+  const c = w.current;
+  if (c && Date.now() - at < CURRENT_OK_MS) {
+    return {
+      ...h, mode: 'now', t: c.time || h.t, temp: num(c.temperature_2m, h.temp), feels: num(c.apparent_temperature, h.feels),
+      hum: num(c.relative_humidity_2m, h.hum), code: num(c.weather_code, h.code), wind: num(c.wind_speed_10m, h.wind),
+      deg: num(c.wind_direction_10m, h.deg), gust: num(c.wind_gusts_10m, h.gust), isDay: num(c.is_day, 1) === 1
+    };
+  }
+  return { ...h, mode: 'forecast-now' };
+}
+
+function render(place, entry) {
+  view = { place, w: entry.w, aqi: entry.aqi, at: entry.at, nowIdx: findNowIdx(entry.w) };
+  if (selectedHour != null && (selectedHour < view.nowIdx || selectedHour >= view.w.hourly.time.length)) selectedHour = null;
+  $('#loading').hidden = true; $('#empty').hidden = true; $('#main').hidden = false;
+  renderHero();
+  renderPoints();
+  renderHourly();
+  renderDaily();
+}
+
+function renderHero() {
+  const { place, w } = view;
+  const d = heroData();
+  const info = wx(d.code);
+  const night = !d.isDay;
+  const di = Math.max(0, dayIdxOf(w, d.t));
+  const D = w.daily;
+
+  const badge = $('#hero-when');
+  badge.classList.toggle('future', d.mode === 'hour');
+  if (d.mode === 'hour') {
+    const dd = dayIdxOf(w, d.t);
+    const dayWord = dd === 0 ? 'きょう' : dd === 1 ? 'あす' : mdw(dateOf(d.t));
+    badge.textContent = `${dayWord} ${+d.t.slice(11, 13)}時の予報`;
+    $('#hero-when-sub').textContent = '';
+  } else {
+    badge.textContent = d.mode === 'now' ? 'いま' : 'いまごろ（予報）';
+    $('#hero-when-sub').textContent = mdw(dateOf(d.t));
+  }
+  $('#back-now').hidden = d.mode !== 'hour';
+  $('#hero-place').textContent = place.full || place.name;
+  $('#hero-icon').innerHTML = iconSvg(info.kind, night);
+  $('#hero-cond').textContent = info.text;
+  $('#hero-temp').textContent = Math.round(d.temp);
+  $('#hero-temp').parentElement.setAttribute('aria-label', `気温 ${Math.round(d.temp)}度`);
+  $('#st-hilo').textContent = `${Math.round(num(D.temperature_2m_max[di]))}° / ${Math.round(num(D.temperature_2m_min[di]))}°`;
+  $('#st-feels').textContent = `${Math.round(d.feels)}°`;
+  $('#st-pop').textContent = `${Math.round(d.pop)}%`;
+  $('#st-pop').classList.toggle('rainy', d.pop >= 30);
+  const mm = d.mm;
+  $('#st-mm').textContent = mm >= 0.1 ? `${mm < 10 ? mm.toFixed(1) : Math.round(mm)} mm` : 'なし';
+  $('#st-mm').classList.toggle('rainy', mm >= 0.1);
+
+  applySky(skyKey(w, d.t, d.code, place.lat), info.cond, info.kind, mm);
+  renderMetrics(d);
+}
+
+function renderMetrics(d) {
+  const { w, aqi } = view;
+  $('#detail-h').textContent = d.mode === 'hour' ? `${+d.t.slice(11, 13)}時の詳しい様子` : 'いまの詳しい様子';
+
+  // 風
+  $('#m-wind').textContent = d.wind.toFixed(1);
+  $('#m-wind-dir').textContent = `${dir16(d.deg)}の風`;
+  $('#m-compass').style.transform = `rotate(${(d.deg + 180) % 360}deg)`;
+  $('#m-wind-note').textContent = `${windWord(d.wind)}・最大瞬間 ${d.gust.toFixed(0)} m/s`;
+
+  // 湿度
+  $('#m-hum').textContent = Math.round(d.hum);
+  const segs = $('#m-segs');
+  if (!segs.children.length) segs.innerHTML = '<i></i>'.repeat(10);
+  const on = Math.round(d.hum / 10);
+  [...segs.children].forEach((s, i) => s.classList.toggle('on', i < on));
+  const dew = dewPoint(d.temp, d.hum);
+  const feel = dew >= 21 ? '蒸し暑い' : dew >= 16 ? 'やや蒸す' : d.hum <= 35 ? '乾燥しています' : d.hum >= 85 ? 'しめっぽい' : 'ちょうどよい';
+  $('#m-dew').textContent = `露点 ${dew}°C・${feel}`;
+
+  // 紫外線（気象庁の区分）
+  const uv = Math.round(d.uv);
+  const [uvLabel, uvNote] = uv <= 2 ? ['弱い', uv === 0 ? (d.isDay ? '対策はいりません' : '夜なので心配ありません') : '対策はほぼいりません']
+    : uv <= 5 ? ['中程度', '日なたでは帽子や日焼け止めを']
+    : uv <= 7 ? ['強い', '日中は日かげを選び、帽子・日焼け止めを']
+    : uv <= 10 ? ['非常に強い', '日中の外出はなるべくひかえめに'] : ['極端に強い', '日中の外出はできるだけ避けて'];
+  $('#m-uv').textContent = uv;
+  $('#m-uv-label').textContent = uvLabel;
+  $('#m-uv-dot').style.left = `${Math.min(uv / 11, 1) * 100}%`;
+  $('#m-uv-note').textContent = uvNote;
+
+  // PM2.5（いまの値だけ）
+  if (aqi == null) {
+    $('#m-pm').textContent = '--';
+    $('#m-pm-label').textContent = '取れませんでした';
+  } else {
+    $('#m-pm').textContent = aqi;
+    $('#m-pm-label').textContent = aqi <= 15 ? 'きれい' : aqi <= 35 ? 'ふつう' : aqi <= 70 ? 'やや多い' : '多い・外出はひかえめに';
+  }
+  $('#m-pm-note').textContent = d.mode === 'hour' ? 'いまの値です（予報ではありません）' : '日平均35以下が国の目安';
+
+  // 日の出・日の入り
+  const di = dayIdxOf(w, d.t);
+  if (di >= 0 && w.daily.sunrise[di] && w.daily.sunset[di]) {
+    const rise = w.daily.sunrise[di], set = w.daily.sunset[di];
+    $('#m-sun-h').textContent = di === 0 ? '日の出・日の入り（きょう）' : `日の出・日の入り（${mdw(w.daily.time[di])}）`;
+    $('#m-rise').textContent = rise.slice(11, 16);
+    $('#m-set').textContent = set.slice(11, 16);
+    const len = minutesOf(set) - minutesOf(rise);
+    $('#m-daylen').textContent = `昼の長さ ${Math.floor(len / 60)}時間${len % 60}分`;
+    solarArc(minutesOf(d.t), minutesOf(rise), minutesOf(set));
+  }
+}
+
+function solarArc(cur, rise, set) {
+  const raw = (cur - rise) / Math.max(set - rise, 60);
+  const day = raw >= 0 && raw <= 1;
+  const t = Math.max(0, Math.min(1, raw));
+  const x = (1 - t) ** 2 * 14 + 2 * (1 - t) * t * 80 + t ** 2 * 146;
+  const y = (1 - t) ** 2 * 46 + 2 * (1 - t) * t * -8 + t ** 2 * 46;
+  ['#sun-dot', '#sun-glow'].forEach((s) => { $(s).setAttribute('cx', x); $(s).setAttribute('cy', y); });
+  $('#sun-dot').style.opacity = day ? '1' : '.35';
+  $('#sun-glow').style.opacity = day ? '1' : '0';
+  $('#sun-arc').style.strokeDashoffset = 165 * (1 - t);
+}
+
+function dir16(deg) {
+  const D = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
+  return D[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
+}
+function windWord(v) {
+  if (v < 1) return 'ほとんど風なし';
+  if (v < 4) return '弱い風';
+  if (v < 7) return 'ふつうの風';
+  if (v < 10) return '少し強い風';
+  if (v < 15) return 'やや強い風';
+  if (v < 20) return '強い風';
+  if (v < 30) return '非常に強い風';
+  return '猛烈な風';
+}
+function dewPoint(t, rh) {
+  const r = Math.max(1, Math.min(100, rh));
+  const a = 17.625, b = 243.04;
+  const al = Math.log(r / 100) + (a * t) / (b + t);
+  return Math.round((b * al) / (a - al));
+}
+
+/* きょうのポイント（当てはまるものを全部、だいじな順に） */
+function renderPoints() {
+  const { w, nowIdx } = view;
+  const H = w.hourly, D = w.daily;
+  const nowH = +H.time[nowIdx].slice(11, 13);
+  const tomorrow = nowH >= 18;
+  const dIdx = Math.min(Math.max(0, dayIdxOf(w, H.time[nowIdx])) + (tomorrow ? 1 : 0), D.time.length - 1);
+  const ymd = D.time[dIdx];
+  $('#points-h').textContent = tomorrow ? 'あすのポイント' : 'きょうのポイント';
+
+  const idx = [];
+  H.time.forEach((t, i) => {
+    if (i < nowIdx || dateOf(t) !== ymd) return;
+    const h = +t.slice(11, 13);
+    if (h >= 6 && h <= 22) idx.push(i);
+  });
+  if (!idx.length) idx.push(nowIdx);
+  const hs = idx.map((i) => hourData(w, i));
+  const hi = num(D.temperature_2m_max[dIdx]), lo = num(D.temperature_2m_min[dIdx]);
+  const pts = [];
+
+  const thunder = hs.find((h) => h.code >= 95);
+  const snowH = hs.find((h) => isSnowCode(h.code) || (h.mm >= 0.3 && h.temp <= 1));
+  const wetH = hs.find((h) => h.pop >= 50 || (isWetCode(h.code) && h.mm >= 0.3));
+  const maxPop = Math.max(...hs.map((h) => h.pop));
+  const sumMm = hs.reduce((s, h) => s + h.mm, 0);
+  const maxGust = Math.max(...hs.map((h) => h.gust));
+  const maxUv = Math.max(...hs.map((h) => h.uv));
+  const maxFeels = Math.max(...hs.map((h) => h.feels));
+  const minHum = Math.min(...hs.map((h) => h.hum));
+  const when = (h) => (h.t === H.time[nowIdx] ? 'いま' : `${+h.t.slice(11, 13)}時ごろ`);
+
+  if (thunder) pts.push(['alert', '!', `${when(thunder)}から雷雨の予報。雷が鳴ったら建物の中へ`]);
+  if (snowH) pts.push(['snow', '雪', `${when(snowH)}から雪の予報。すべりにくい靴で`]);
+  else if (wetH) pts.push(['rain', '傘', `${when(wetH)}から雨の予報（${tomorrow ? 'あす' : 'これから'}の合計 ${sumMm.toFixed(1)} mm）。傘を持っていきましょう`]);
+  else if (maxPop >= 30) pts.push(['rain', '傘', `にわか雨があるかも（最大 ${maxPop}%）。折りたたみ傘があると安心`]);
+  if (maxGust >= 15) pts.push(['alert', '風', `最大瞬間 ${Math.round(maxGust)} m/s の強い風。自転車や飛ばされやすい物に注意`]);
+  if (maxFeels >= 31) pts.push(['alert', '暑', '体感が31度をこえます。熱中症に注意し、こまめに水分を']);
+  if (lo <= 0) pts.push(['snow', '凍', `${tomorrow ? 'あすの' : ''}朝は ${Math.round(lo)}度の冷えこみ。路面の凍結に注意`]);
+
+  const outfit = hi >= 30 ? '暑い一日。半そでで、日中はすずしい所で'
+    : hi >= 25 ? '半そでで過ごせる暖かさ'
+    : hi >= 20 ? '長そで1枚でちょうどよい'
+    : hi >= 16 ? '長そでに、うすい上着があると安心'
+    : hi >= 12 ? 'ジャケットやセーターなどの上着が必要'
+    : hi >= 7 ? 'コートがいる寒さ'
+    : '厚手のコート・手袋・マフラーでしっかり防寒';
+  pts.push(['cloth', '服', `最高 ${Math.round(hi)}度・最低 ${Math.round(lo)}度。${outfit}`]);
+  if (hi - lo >= 10) pts.push(['info', '差', `朝晩と日中の気温差が ${Math.round(hi - lo)}度。脱ぎ着しやすい服で`]);
+  if (maxUv >= 6) pts.push(['sun', 'UV', `紫外線が強い（最大 ${Math.round(maxUv)}）。帽子や日焼け止めを`]);
+  if (minHum <= 35) pts.push(['info', '乾', '空気が乾燥しています。のどや肌の保湿を']);
+  if (pts.length === 1) pts.push(['info', '◎', '大きな天気の崩れはなさそうです']);
+
+  $('#points').innerHTML = pts.map(([k, ico, text]) => `<li><span class="p-ico ${k}" aria-hidden="true">${esc(ico)}</span><span>${esc(text)}</span></li>`).join('');
+}
+
+/* 1時間ごと */
+const COL = 56;
+function renderHourly() {
+  const { w, nowIdx } = view;
+  const H = w.hourly;
+  const end = H.time.length;
+  const n = end - nowIdx;
+  const temps = [];
+  let cols = '';
+  for (let i = nowIdx; i < end; i++) {
+    const d = hourData(w, i);
+    const info = wx(d.code);
+    const h = +d.t.slice(11, 13);
+    temps.push(d.temp);
+    const isNow = i === nowIdx;
+    const dayLabel = isNow ? 'きょう' : h === 0 ? mdw(dateOf(d.t)) : '';
+    const mmBar = d.mm >= 0.1
+      ? `<i style="height:${Math.max(3, Math.min(d.mm / 8, 1) * 18)}px" title="${d.mm} mm"></i>`
+      : '';
+    const sel = selectedHour === i || (selectedHour == null && isNow);
+    const label = `${dayLabel ? dayLabel + ' ' : ''}${isNow ? 'いま' : h + '時'}、${info.text}、${Math.round(d.temp)}度、降水確率${Math.round(d.pop)}%${d.mm >= 0.1 ? '、' + d.mm + 'ミリ' : ''}`;
+    cols += `<button type="button" class="h-col${isNow ? ' now' : ''}${h === 0 && !isNow ? ' day0' : ''}${sel ? ' sel' : ''}" data-i="${i}" aria-pressed="${sel}" aria-label="${esc(label)}">`
+      + `<span class="h-day">${esc(dayLabel)}</span>`
+      + `<span class="h-time">${isNow ? 'いま' : h + '時'}</span>`
+      + `<span class="wx">${iconSvg(info.kind, !d.isDay)}</span>`
+      + '<span></span>'
+      + `<span class="h-pop${d.pop >= 30 ? ' rainy' : ''}">${Math.round(d.pop)}%</span>`
+      + `<span class="h-mm">${mmBar}</span>`
+      + '</button>';
+  }
+  // 気温の線
+  const width = n * COL, height = 76, top = 22, bot = 10;
+  const max = Math.max(...temps), min = Math.min(...temps), span = Math.max(max - min, 4);
+  const pts = temps.map((t, k) => ({ x: k * COL + COL / 2, y: top + (max - t) / span * (height - top - bot) }));
+  let dPath = `M ${pts[0].x} ${pts[0].y}`;
+  for (let k = 0; k < pts.length - 1; k++) {
+    const p0 = pts[Math.max(k - 1, 0)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(k + 2, pts.length - 1)];
+    dPath += ` C ${p1.x + (p2.x - p0.x) / 6} ${p1.y + (p2.y - p0.y) / 6}, ${p2.x - (p3.x - p1.x) / 6} ${p2.y - (p3.y - p1.y) / 6}, ${p2.x} ${p2.y}`;
+  }
+  const labels = pts.map((p, k) => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#fff"/><text x="${p.x}" y="${p.y - 8}">${Math.round(temps[k])}°</text>`).join('');
+  const svg = `<svg class="h-curve" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true">`
+    + `<path d="${dPath} L ${pts[pts.length - 1].x} ${height} L ${pts[0].x} ${height} Z" fill="rgba(255,255,255,.08)"/>`
+    + `<path d="${dPath}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2"/>${labels}</svg>`;
+  const box = $('#hourly');
+  const keep = box.scrollLeft;
+  box.innerHTML = `<div class="h-track">${cols}${svg}</div>`;
+  box.scrollLeft = keep;
+}
+
+function markHourly() {
+  document.querySelectorAll('#hourly .h-col').forEach((b) => {
+    const i = +b.dataset.i;
+    const sel = selectedHour === i || (selectedHour == null && i === view.nowIdx);
+    b.classList.toggle('sel', sel);
+    b.setAttribute('aria-pressed', sel);
+  });
+}
+function scrollHourlyTo(i, smooth) {
+  const box = $('#hourly');
+  const x = (i - view.nowIdx) * COL - box.clientWidth / 2 + COL / 2;
+  box.scrollTo({ left: Math.max(0, x), behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' });
+}
+function selectHour(i) {
+  selectedHour = i === view.nowIdx ? null : i;
+  markHourly();
+  renderHero();
+}
+
+/* 週間予報 */
+function renderDaily() {
+  const { w, nowIdx } = view;
+  const D = w.daily;
+  const todayIdx = Math.max(0, dayIdxOf(w, w.hourly.time[nowIdx]));
+  const rows = [];
+  const all = [];
+  for (let i = todayIdx; i < D.time.length; i++) { all.push(num(D.temperature_2m_min[i]), num(D.temperature_2m_max[i])); }
+  const wMin = Math.min(...all), wMax = Math.max(...all), span = Math.max(wMax - wMin, 1);
+  const curT = heroDataNowTemp();
+  for (let i = todayIdx; i < D.time.length; i++) {
+    const ymd = D.time[i];
+    const wd = weekdayOf(ymd);
+    const info = wx(D.weather_code[i]);
+    const lo = num(D.temperature_2m_min[i]), hi = num(D.temperature_2m_max[i]);
+    const pop = num(D.precipitation_probability_max[i]);
+    const mm = num(D.precipitation_sum[i]);
+    const name = i === todayIdx ? 'きょう' : i === todayIdx + 1 ? 'あす' : WEEK[wd] + '曜';
+    const left = (lo - wMin) / span * 100, width = Math.max((hi - lo) / span * 100, 2);
+    const dot = i === todayIdx && curT != null ? `<b style="left:${Math.min(100, Math.max(0, (curT - wMin) / span * 100))}%"></b>` : '';
+    const label = `${name} ${mdw(ymd)}、${info.text}、最高${Math.round(hi)}度、最低${Math.round(lo)}度、降水確率${pop}%`;
+    rows.push(`<li><button type="button" class="d-row" data-day="${i}" aria-label="${esc(label)}">`
+      + `<span class="d-name${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}">${name}<small>${mdw(ymd).replace(/（.）/, '')}</small></span>`
+      + `<span class="wx">${iconSvg(info.kind, false)}</span>`
+      + `<span class="d-pop${pop >= 30 ? ' rainy' : ''}">${pop}%${mm >= 0.5 ? `<small>${mm < 10 ? mm.toFixed(1) : Math.round(mm)}mm</small>` : ''}</span>`
+      + `<span class="d-range"><span class="d-lo">${Math.round(lo)}°</span><span class="d-bar"><i style="left:${left}%;width:${width}%"></i>${dot}</span><span class="d-hi">${Math.round(hi)}°</span></span>`
+      + `<span class="d-go" aria-hidden="true">›</span>`
+      + '</button></li>');
+  }
+  $('#daily').innerHTML = rows.join('');
+}
+function heroDataNowTemp() {
+  const c = view.w.current;
+  if (c && Date.now() - view.at < CURRENT_OK_MS && typeof c.temperature_2m === 'number') return c.temperature_2m;
+  return num(view.w.hourly.temperature_2m[view.nowIdx], null);
+}
+
+/* ---------- 警報・注意報 ---------- */
+async function loadWarnings(place) {
+  const box = $('#alerts');
+  const jmaTop = 'https://www.jma.go.jp/bosai/warning/';
+  if (!place.jma) {
+    box.innerHTML = `<div class="alert-box"><p class="alert-none">この場所の警報・注意報は <a href="${jmaTop}" target="_blank" rel="noopener">気象庁のページ</a> で見られます（最初の5か所はここに出ます）</p></div>`;
+    return;
+  }
+  const { office, areas, label } = place.jma;
+  const link = `${jmaTop}#area_type=class20s&area_code=${areas[0]}`;
+  try {
+    let c = warnCache[office];
+    if (!c || Date.now() - c.at > FRESH_MS) {
+      c = { at: Date.now(), data: await fetchJson(`https://www.jma.go.jp/bosai/warning/data/r8/${office}.json`, 10000) };
+      warnCache[office] = c;
+    }
+    if (state.selected !== place.id) return;
+    const items = parseWarnings(c.data, areas);
+    if (!items) throw new Error('形が想定と違います');
+    if (!items.length) {
+      box.innerHTML = `<div class="alert-box"><p class="alert-none">${esc(label)}：警報・注意報は出ていません（気象庁 ${hm(c.at)} 確認）</p></div>`;
+    } else {
+      const chips = items.map((it) => `<span class="chip ${it.sev}">${esc(it.name)}</span>`).join('');
+      box.innerHTML = `<div class="alert-box has" role="alert"><div class="alert-title"><span>${esc(label)}に出ている警報・注意報</span><a href="${link}" target="_blank" rel="noopener">気象庁でくわしく</a></div><div class="alert-chips">${chips}</div></div>`;
+    }
+  } catch (e) {
+    if (state.selected !== place.id) return;
+    box.innerHTML = `<div class="alert-box"><p class="alert-none">警報・注意報を確かめられませんでした。<a href="${link}" target="_blank" rel="noopener">気象庁のページ</a>で確かめてください</p></div>`;
+  }
+}
+// 新しい形式：報告の配列。各報告の class20Items から、その市区町村の「解除」以外を集める
+function parseWarnings(data, areas) {
+  if (!Array.isArray(data)) return null;
+  const found = new Map();
+  for (const rep of data) {
+    const list = rep && rep.warning && Array.isArray(rep.warning.class20Items) ? rep.warning.class20Items : [];
+    for (const it of list) {
+      if (!it || !areas.includes(it.areaCode) || !Array.isArray(it.kinds)) continue;
+      for (const k of it.kinds) {
+        if (!k || !k.code) continue;
+        const st = String(k.status || '');
+        if (st === '解除' || st.includes('なし')) continue;
+        const def = WARN[k.code] || [`その他の情報（${k.code}）`, 'adv'];
+        if (!found.has(k.code)) found.set(k.code, { code: k.code, name: def[0], sev: def[1] });
+      }
+    }
+  }
+  return [...found.values()].sort((a, b) => SEV[a.sev] - SEV[b.sev]);
+}
+
+/* ---------- 現在地 ---------- */
+function useGps() {
+  if (!navigator.geolocation) { toast('この端末では現在地を使えません'); return; }
+  setStatus('locating');
+  navigator.geolocation.getCurrentPosition((pos) => {
+    // 細かすぎる位置は残さない（約100m単位）
+    state.gps = { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3) };
+    saveState();
+    showPlace('gps', { force: true });
+  }, (err) => {
+    setStatus(view ? 'ok' : '', view ? view.at : 0);
+    toast(err.code === 1
+      ? '位置情報が許可されていません。スマホの設定で許可するか、場所のボタンを選んでください'
+      : '現在地を取れませんでした。少し待ってもう一度ためしてください');
+    if (state.gps && state.selected !== 'gps') showPlace('gps');
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 });
+}
+
+/* ---------- 場所の追加・削除 ---------- */
+const dlg = $('#city-dialog');
+let lastFocus = null;
+function openDialog() {
+  lastFocus = document.activeElement;
+  renderEditList();
+  $('#result-list').innerHTML = '';
+  $('#search-msg').textContent = '';
+  $('#search-input').value = '';
+  dlg.showModal();
+  $('#search-input').focus();
+}
+function closeDialog() { dlg.close(); }
+dlg.addEventListener('close', () => { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDialog(); });
+
+function renderEditList() {
+  const one = state.cities.length <= 1;
+  $('#edit-list').innerHTML = state.cities.map((c, i) => `<li><span>${esc(c.name)}<small>${esc(c.full || '')}</small></span>`
+    + `<span style="display:flex;gap:6px">`
+    + `<button class="btn" type="button" data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="${esc(c.name)}を前へ">↑</button>`
+    + `<button class="btn danger" type="button" data-del="${i}" ${one ? 'disabled' : ''}>削除</button></span></li>`).join('');
+}
+$('#edit-list').addEventListener('click', (e) => {
+  const up = e.target.closest('[data-up]');
+  const del = e.target.closest('[data-del]');
+  if (up) {
+    const i = +up.dataset.up;
+    if (i > 0) { [state.cities[i - 1], state.cities[i]] = [state.cities[i], state.cities[i - 1]]; }
+  } else if (del) {
+    const i = +del.dataset.del;
+    const c = state.cities[i];
+    if (!c || state.cities.length <= 1) return;
+    if (!confirm(`「${c.name}」を削除しますか？`)) return;
+    state.cities.splice(i, 1);
+    delete cache[c.id];
+    if (state.selected === c.id) { state.selected = state.cities[0].id; selectedHour = null; showPlace(state.selected); }
+  } else return;
+  saveState(); saveCache(); renderEditList(); renderPills();
+});
+
+$('#search-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = $('#search-input').value.trim();
+  const msg = $('#search-msg');
+  const list = $('#result-list');
+  list.innerHTML = '';
+  if (q.length < 1) { msg.textContent = '場所の名前を入れてください'; return; }
+  msg.textContent = 'さがしています…';
+  try {
+    // 日本の地名は「市」「町」「村」が付かないと見つからないことがあるので、付けた名前でもさがす
+    const names = /[市町村区]$/.test(q) || /^[\x00-\x7f]+$/.test(q) ? [q] : [q, q + '市', q + '町', q + '村'];
+    const lists = await Promise.all(names.map((nm) =>
+      fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nm)}&count=10&language=ja&format=json`, 10000)
+        .then((r) => (r && Array.isArray(r.results) ? r.results : [])).catch(() => null)));
+    if (lists.every((l) => l === null)) throw new Error('つながりません');
+    const seen = new Set();
+    const rank = (x) => (x.country_code === 'JP' ? 0 : 10) + ({ PPLC: 0, PPLA: 0, PPLA2: 1, PPLA3: 2 }[x.feature_code] ?? 3);
+    const res = lists.flat().filter((x) => x && isFinite(x.latitude) && isFinite(x.longitude) && !seen.has(x.id) && seen.add(x.id))
+      .sort((a, b) => rank(a) - rank(b) || (b.population || 0) - (a.population || 0)).slice(0, 10);
+    if (!res.length) { msg.textContent = '見つかりませんでした。正式な名前（例：鈴鹿市）や、ローマ字（例：suzuka）でもためしてください'; return; }
+    msg.textContent = `${res.length} 件見つかりました`;
+    list.innerHTML = res.map((x, i) => {
+      const sub = [x.admin1, x.admin2, x.country_code !== 'JP' ? x.country : ''].filter(Boolean).join(' ');
+      return `<li><span>${esc(x.name)}<small>${esc(sub)}</small></span><button class="btn primary" type="button" data-add="${i}">追加</button></li>`;
+    }).join('');
+    list.onclick = (ev) => {
+      const b = ev.target.closest('[data-add]');
+      if (!b) return;
+      const x = res[+b.dataset.add];
+      if (state.cities.length >= MAX_CITIES) { msg.textContent = `登録できるのは ${MAX_CITIES} か所までです。どれかを削除してください`; return; }
+      const id = 'g' + x.id;
+      if (state.cities.some((c) => c.id === id)) { msg.textContent = `「${x.name}」はもう登録しています`; return; }
+      const full = [x.country_code === 'JP' ? x.admin1 : x.country, x.name].filter(Boolean).join(' ');
+      state.cities.push({ id, name: String(x.name).slice(0, 20), full: full.slice(0, 60), lat: +(+x.latitude).toFixed(4), lon: +(+x.longitude).toFixed(4) });
+      saveState(); renderEditList(); renderPills();
+      msg.textContent = `「${x.name}」を追加しました`;
+      b.disabled = true; b.textContent = '追加済み';
+    };
+  } catch (err) {
+    msg.textContent = 'さがせませんでした。電波を確かめて、もう一度ためしてください';
+  }
+});
+$('#reset-cities').addEventListener('click', () => {
+  if (!confirm('登録した場所を消して、最初の5か所（津・東京・京都・札幌・那覇）にもどしますか？')) return;
+  state.cities = PRESETS.map((c) => ({ ...c }));
+  if (state.selected !== 'gps' && !state.cities.some((c) => c.id === state.selected)) { state.selected = 'tsu'; selectedHour = null; showPlace('tsu'); }
+  saveState(); saveCache(); renderEditList(); renderPills();
+});
+
+/* ---------- 背景の粒（雨・雪・星・光） ---------- */
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const atmo = (() => {
+  const canvas = $('#atmo');
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, dpr = 1, parts = [], raf = 0;
+  let cond = 'clear', night = false, amount = 0;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(110, Math.max(40, (w * h) / 9000)));
+    parts = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.6 + 0.4,
+      vy: Math.random() * 1.2 + 0.4, a: Math.random() * 0.6 + 0.2, ph: Math.random() * Math.PI * 2
+    }));
+    if (!running()) draw(false);
+  }
+  const running = () => !document.hidden && !reduceMotion();
+  function draw(move) {
+    ctx.clearRect(0, 0, w, h);
+    const now = Date.now() * 0.002;
+    const n = cond === 'rain' ? Math.round(parts.length * (0.45 + 0.55 * Math.min(amount / 4, 1))) : parts.length;
+    for (let i = 0; i < n; i++) {
+      const p = parts[i];
+      ctx.beginPath();
+      if (cond === 'rain') {
+        ctx.strokeStyle = `rgba(186,230,253,${p.a * 0.55})`; ctx.lineWidth = 1;
+        ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 3, p.y + 18); ctx.stroke();
+        if (move) { p.y += p.vy * 11; p.x -= 1.8; }
+      } else if (cond === 'snow') {
+        ctx.fillStyle = `rgba(255,255,255,${p.a * 0.85})`; ctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2); ctx.fill();
+        if (move) { p.y += p.vy * 1.3; p.x += Math.sin(now + p.ph) * 0.7 - 0.3; }
+      } else if (night) {
+        const tw = move ? Math.sin(now * 1.5 + p.ph) * 0.4 + 0.6 : 0.8;
+        ctx.fillStyle = `rgba(255,255,255,${p.a * tw})`; ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        if (move) p.y -= p.vy * 0.04;
+      } else {
+        const g = Math.sin(now + p.ph) * 0.3 + 0.7;
+        ctx.fillStyle = `rgba(255,255,255,${p.a * (cond === 'cloudy' ? 0.2 : 0.32) * g})`; ctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2); ctx.fill();
+        if (move) { p.y -= p.vy * 0.25; p.x += Math.cos(now * 0.6 + p.ph) * 0.3; }
+      }
+      if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+      if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+      if (p.x > w + 20) p.x = -20;
+      if (p.x < -20) p.x = w + 20;
+    }
+  }
+  function loop() {
+    raf = 0;
+    if (!running()) return;
+    draw(true);
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() {
+    if (running()) { if (!raf) raf = requestAnimationFrame(loop); }
+    else { if (raf) cancelAnimationFrame(raf); raf = 0; draw(false); }
+  }
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', kick);
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', kick);
+  resize();
+  return {
+    set(c, n, mm) { cond = c; night = n; amount = mm || 0; kick(); }
+  };
+})();
+
+/* ---------- お知らせ ---------- */
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4200);
+}
+
+/* ---------- 操作 ---------- */
+$('#city-list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-id]');
+  if (!b) return;
+  if (b.dataset.id === 'gps') useGps();
+  else showPlace(b.dataset.id);
+});
+$('#edit-cities').addEventListener('click', openDialog);
+$('#dlg-close').addEventListener('click', closeDialog);
+$('#refresh-btn').addEventListener('click', () => {
+  if (state.selected === 'gps') { useGps(); return; }
+  const p = getPlace(state.selected);
+  if (p) { if (p.jma) delete warnCache[p.jma.office]; loadWarnings(p); refresh(p); }
+});
+$('#empty-retry').addEventListener('click', () => { const p = getPlace(state.selected); if (p) refresh(p); });
+$('#hourly').addEventListener('click', (e) => {
+  const b = e.target.closest('.h-col');
+  if (b && view) selectHour(+b.dataset.i);
+});
+$('#back-now').addEventListener('click', () => { selectHour(view.nowIdx); scrollHourlyTo(view.nowIdx, true); });
+$('#daily').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-day]');
+  if (!b || !view) return;
+  const ymd = view.w.daily.time[+b.dataset.day];
+  const H = view.w.hourly.time;
+  let i = H.findIndex((t) => t.startsWith(ymd + 'T12'));
+  if (i < view.nowIdx) i = view.nowIdx;
+  selectHour(i);
+  scrollHourlyTo(i, true);
+  window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+});
+
+// 画面にもどったとき・時間がたったときに新しくする
+let lastAuto = 0;
+function autoRefresh() {
+  if (document.hidden || !view) return;
+  const p = getPlace(state.selected);
+  if (!p) return;
+  const c = cache[p.id];
+  if (!c || Date.now() - c.at > AUTO_MS) {
+    if (Date.now() - lastAuto < 5 * 60 * 1000) return; // 取れないときに毎分ためさない
+    lastAuto = Date.now();
+    refresh(p, true); loadWarnings(p);
+  }
+  else if (findNowIdx(view.w) !== view.nowIdx) render(view.place, c);
+}
+document.addEventListener('visibilitychange', autoRefresh);
+window.addEventListener('online', autoRefresh);
+setInterval(autoRefresh, 60 * 1000);
+
+$('#app-version').textContent = `AETHER 版 ${APP_VERSION}`;
+renderPills();
+showPlace(state.selected);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
+</script>
 </body>
 </html>
